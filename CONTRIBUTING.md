@@ -45,7 +45,7 @@ make format       # ruff format (the same version CI and pre-commit enforce)
 make format-check # ruff format --check — must pass
 make typecheck    # mypy on the whole src/ package — must pass
 make test         # fast unit tests
-make test-cov     # tests + coverage gate (fail under 44%)
+make test-cov     # tests + coverage gate (fail under 46%)
 make check-all    # lint + format-check + typecheck + test-cov, i.e. the CI gate
 make reproduce    # 2-epoch CPU smoke benchmark (configs/reproduce.yaml)
 make smoke-all    # seconds-scale runs of the slow studies -> results_smoke/
@@ -90,9 +90,17 @@ only `scripts/` bootstraps the repo root.
   use `@requires_emulator` from `tests/conftest.py` (Windows DLL doesn't load
   on Linux CI — tests must skip, never error).
 - **Types:** `make typecheck` runs mypy over the whole `src/` package - the science
-  library, the ctypes emulator wrapper, and every study and training entry point (147
+  library, the ctypes emulator wrapper, and every study and training entry point (152+
   files). New or edited code anywhere under `src/` must pass it. Pre-commit (`pre-commit install`) runs `ruff check --fix`
   and `ruff format` with the same pinned version as CI.
+- **Savestate verification:** run `python scripts/manage_states.py check` to verify ROM
+  SHA-1 and savestate SHA-256 digests, or `python scripts/manage_states.py verify` to boot
+  the Libretro core and check live WRAM coordinates across all 15 canonical savestates.
+- **Hardware CI (`.github/workflows/hardware.yml`):** hosted runners have no ROM, so
+  emulator-dependent tests skip in `ci.yml`. To run the full emulator suite in GitHub
+  Actions, register a self-hosted Windows runner with labels
+  `self-hosted, windows, smw-rom`, set `SMW_ROM` in the runner's `.env` file, and dispatch
+  the workflow manually (`SMW_REQUIRE_EMULATOR=1` turns any emulator skip into an error).
 - **Result artifacts:** a new `results/*.json` must be written through
   `src/utils.provenance.write_metrics` (so it carries `_meta`) and registered in
   `results/MANIFEST.md` with its writer module, regenerating command and README

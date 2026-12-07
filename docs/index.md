@@ -31,16 +31,30 @@ measure, among other things, where even that advantage is tolerance-bound, which
 hand-written engine rules beat every learned model, and which conclusions had to be
 corrected along the way.
 
+## Study Map
+
+The research document spans 75+ empirical studies organized into six thematic arcs:
+
+| Sections | Theme | Highlights |
+| :-- | :-- | :-- |
+| [§1–§9](paper/01-project-overview-abstract.md) | Core PINN Benchmark | Hard Residual PINN vs. Soft PINN, MLP, and LSTM; sample efficiency (>25x) and kinematic consistency |
+| [§10.1–§10.38](paper/10-01-quantitative-answer-how-much-does-knowing-the.md) | World Models, MBRL & Control | MPC, Dyna-PPO, Deep Ensembles, Online/Safe MBPO, Tilemap & Multi-Entity PINNs, DAgger, A\*+MPC, analytical & oracle baselines |
+| [§10.39–§10.57](paper/10-39-physics-informed-model-free-rl-piml-mfrl.md) | Inverse Problems, Operators & Physics Audit | PIML-MFRL, parameter identification, DeepONet/FNO, symbolic regression (gplearn/PySR/SINDy), Neural ODEs, conformal intervals, and Section 4 physics audit |
+| [§10.58–§10.68](paper/10-58-the-residue-of-section-4-1-is.md) | Telemetry, Perception & World-Map Forensics | Camera scroll scan, frame-buffer fix, moving-frame pixel retraining, world-map survey, empirical tile/sprite behavior probes |
+| [§10.69–§10.75](paper/10-69-the-simple-reward-a-stage-no-agent-had.md) | Full-Campaign Clearance, Aquatic Regime & Ablations | Stage clearances across `0x2A`, `0x29`, `0x27`, and aquatic `0x26`; fluid parameter identification; end-to-end `Pixel-PIML` with Discrete CBFs; four-arm `PIML-PPO` ablation |
+| [§11–§12](paper/11-complete-reproducibility-guide.md) | Reproducibility & Scientific Integrity | Full command index, hardware/CPU workflows, and audited self-corrections |
+
 ## Quickstart
 
 ```bash
 git lfs install          # datasets, checkpoints, figures and savestates are LFS objects
-git lfs pull
+git lfs pull             # or: python scripts/manage_states.py unpack --bundle assets/smw_states.tar.gz
 python -m venv .venv
 .venv\Scripts\activate   # Windows: the bundled Libretro core is a Windows DLL
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu126
-pip install -e `.[dev]`
-make test                # or: smw-pinn test-cov
+pip install -e ".[dev]"
+python scripts/manage_states.py check   # verify ROM & 15 canonical savestates
+make test                # or on Windows: smw-pinn test-cov
 make reproduce           # the CPU benchmark of Section 8 in minutes
 ```
 

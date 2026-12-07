@@ -87,3 +87,204 @@ def test_full_stage_estimator_and_extended_clearance_metrics() -> None:
     summary = clr_data["arms_summary"]
     assert summary["unconstrained"]["mean_progress_px"] > 2000.0
     assert summary["piml_cbf"]["mean_progress_px"] > 1400.0
+
+
+# ---------------------------------------------------------------------------
+# Emulator-free unit tests exercising src/evaluation/pixel_piml_closed_loop.py
+# ---------------------------------------------------------------------------
+
+
+class _FakePixelConsole:
+    """Minimal scripted SNES console stub for closed-loop Pixel-PIML unit tests."""
+
+    def __init__(
+        self,
+        *,
+        initial_frame: bool = True,
+        die_at_frame: int | None = None,
+        fall_at_frame: int | None = None,
+        drop_mid_frame: bool = False,
+    ) -> None:
+        self.initial_frame = initial_frame
+        self.die_at_frame = die_at_frame
+        self.fall_at_frame = fall_at_frame
+        self.drop_mid_frame = drop_mid_frame
+        self.frame_capture_enabled = False
+        self.t = 0
+        self.mode = 0x14
+        self.inputs: list[dict[str, bool]] = []
+
+    def enable_frame_capture(self, enabled: bool) -> None:
+        self.frame_capture_enabled = enabled
+
+    def start_episode(self, savestate: bytes) -> dict[str, float]:
+        self.t = 0
+        self.mode = 0x14
+        return self.get_smw_state()
+
+    def get_frame(self):
+        import numpy as np
+
+        if self.t == 0 and not self.initial_frame:
+            return None
+        if self.drop_mid_frame and self.t > 0:
+            return None
+        val = (self.t * 7) % 255
+        return np.full((64, 64, 3), val, dtype=np.uint8)
+
+    def get_smw_state(self) -> dict[str, float]:
+        y = 450.0 if (self.fall_at_frame is not None and self.t >= self.fall_at_frame) else 320.0
+        return {
+            "x": 16.0 + self.t * 1.5,
+            "y": y,
+            "vx": 24.0,
+            "vy": 0.0,
+            "c_ground": 1.0,
+            "c_ceiling": 0.0,
+            "c_left": 0.0,
+            "c_right": 0.0,
+        }
+
+    def set_input(self, buttons: dict[str, bool]) -> None:
+        self.inputs.append(buttons)
+
+    def step_frame(self) -> None:
+        self.t += 1
+        if self.die_at_frame is not None and self.t >= self.die_at_frame:
+            self.mode = 0x0B
+
+    def get_game_mode(self) -> int:
+        return self.mode
+
+
+def _pixel_piml_fixtures():
+    import numpy as np
+    import torch
+
+    from src.evaluation.pixel_piml_closed_loop import ACTIONS_BUTTON_MATRIX
+    from src.models.cbf_projection import DiscreteCBFCategoricalFilter
+    from src.perception.pixel_encoder import PixelStateEstimator, StateNormalizer
+
+    torch.manual_seed(0)
+    estimator = PixelStateEstimator(in_channels=6)
+    estimator.eval()
+    normalizer = StateNormalizer(
+        mean=np.zeros(8, dtype=np.float32),
+        std=np.ones(8, dtype=np.float32),
+    )
+    cbf_filter = DiscreteCBFCategoricalFilter(
+        action_table=torch.as_tensor(ACTIONS_BUTTON_MATRIX, dtype=torch.float32),
+        beta=0.25,
+    )
+    neural_policy = torch.nn.Linear(12, 6)
+    neural_policy.eval()
+    return estimator, normalizer, cbf_filter, neural_policy
+
+
+def test_actions_button_matrix_matches_macro_actions() -> None:
+    from src.evaluation.pixel_piml_closed_loop import (
+        ACTION_BUTTON_NAMES,
+        ACTIONS_BUTTON_MATRIX,
+    )
+    from src.training.potential_reward_ga import ACTIONS
+
+    assert ACTIONS_BUTTON_MATRIX.shape == (len(ACTIONS), len(ACTION_BUTTON_NAMES))
+    assert ACTIONS_BUTTON_MATRIX[0].sum() == 0.0  # NOOP
+    # RIGHT+B+Y (index 4) has B, Y, RIGHT active
+    assert ACTIONS_BUTTON_MATRIX[4, ACTION_BUTTON_NAMES.index("B")] == 1.0
+    assert ACTIONS_BUTTON_MATRIX[4, ACTION_BUTTON_NAMES.index("Y")] == 1.0
+    assert ACTIONS_BUTTON_MATRIX[4, ACTION_BUTTON_NAMES.index("RIGHT")] == 1.0
+
+
+@pytest.mark.parametrize(
+    "arm_name",
+    ["random", "unconstrained", "piml_cbf", "neural_pixel_piml", "neural_unconstrained"],
+)
+def test_run_single_closed_loop_pixel_episode_all_arms(arm_name: str) -> None:
+    import torch
+
+    from src.evaluation.pixel_piml_closed_loop import run_single_closed_loop_pixel_episode
+
+    estimator, normalizer, cbf_filter, neural_policy = _pixel_piml_fixtures()
+    console = _FakePixelConsole(drop_mid_frame=(arm_name == "random"))
+    result = run_single_closed_loop_pixel_episode(
+        emu=console,  # type: ignore[arg-type]
+        initial_savestate=b"stub",
+        estimator=estimator,
+        normalizer=normalizer,
+        cbf_filter=None if arm_name == "neural_unconstrained" else cbf_filter,
+        device=torch.device("cpu"),
+        max_frames=12,
+        arm_name=arm_name,
+        seed=42,
+        neural_policy=neural_policy if "neural" in arm_name else None,
+    )
+    assert console.frame_capture_enabled is True
+    assert result["arm"] == arm_name
+    assert result["frames_run"] == 12
+    assert result["macro_steps"] == 3
+    assert result["died"] is False
+    assert result["max_progress_px"] == pytest.approx(18.0)
+    assert len(result["actions_taken"]) == 3
+    assert set(result["visual_tracking_mae"]) == {"x_px", "y_px", "vx_subpx", "vy_subpx"}
+    assert result["visual_velocity_r2"]["vx"] >= -1.0
+    if arm_name == "neural_unconstrained":
+        assert result["mean_executed_physics_violation"] == 0.0
+
+
+def test_run_single_closed_loop_pixel_episode_error_and_death_paths() -> None:
+    import torch
+
+    from src.evaluation.pixel_piml_closed_loop import run_single_closed_loop_pixel_episode
+
+    estimator, normalizer, cbf_filter, _ = _pixel_piml_fixtures()
+
+    with pytest.raises(RuntimeError, match="initial RGB frame"):
+        run_single_closed_loop_pixel_episode(
+            emu=_FakePixelConsole(initial_frame=False),  # type: ignore[arg-type]
+            initial_savestate=b"stub",
+            estimator=estimator,
+            normalizer=normalizer,
+            cbf_filter=cbf_filter,
+            device=torch.device("cpu"),
+            max_frames=8,
+            arm_name="piml_cbf",
+        )
+
+    with pytest.raises(ValueError, match="Unknown arm"):
+        run_single_closed_loop_pixel_episode(
+            emu=_FakePixelConsole(),  # type: ignore[arg-type]
+            initial_savestate=b"stub",
+            estimator=estimator,
+            normalizer=normalizer,
+            cbf_filter=cbf_filter,
+            device=torch.device("cpu"),
+            max_frames=8,
+            arm_name="nonexistent_arm",
+        )
+
+    death_res = run_single_closed_loop_pixel_episode(
+        emu=_FakePixelConsole(die_at_frame=3),  # type: ignore[arg-type]
+        initial_savestate=b"stub",
+        estimator=estimator,
+        normalizer=normalizer,
+        cbf_filter=cbf_filter,
+        device=torch.device("cpu"),
+        max_frames=20,
+        arm_name="piml_cbf",
+    )
+    assert death_res["died"] is True
+    assert death_res["frames_run"] == 3
+
+    pit_res = run_single_closed_loop_pixel_episode(
+        emu=_FakePixelConsole(fall_at_frame=5),  # type: ignore[arg-type]
+        initial_savestate=b"stub",
+        estimator=estimator,
+        normalizer=normalizer,
+        cbf_filter=cbf_filter,
+        device=torch.device("cpu"),
+        max_frames=20,
+        arm_name="unconstrained",
+    )
+    assert pit_res["died"] is True
+    assert pit_res["frames_run"] == 5

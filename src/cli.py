@@ -190,7 +190,7 @@ CHECK_COMMANDS: dict[str, list[str]] = {
         "no:cacheprovider",
         "--cov=src",
         "--cov-report=term-missing",
-        "--cov-fail-under=44",
+        "--cov-fail-under=46",
     ],
 }
 

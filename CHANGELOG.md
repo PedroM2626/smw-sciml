@@ -9,6 +9,14 @@ numbers* - those are reported here and in README Section 12, never applied silen
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
+Full-campaign stage clearance (`0x29`, `0x27`, and the aquatic regime `0x26`), aquatic fluid
+parameter identification, closed-loop pixel perception with Discrete CBFs (`Pixel-PIML`),
+the four-arm `PIML-PPO` ablation (Section 10.75), audited verdict and reproducibility fixes,
+the split `docs/paper/` research document, full-package `mypy`, and the self-hosted hardware
+CI workflow.
+
 ### Added
 
 - **A four-arm ablation of PIML-PPO** (README 10.75, `make piml-sciml-ablation`). `src/evaluation/piml_sciml_ablation.py`
@@ -218,8 +226,17 @@ numbers* - those are reported here and in README Section 12, never applied silen
   stops at torch 2.5.1, to `cu126` - with the wider cap, the old instruction would have installed
   the CPU-only PyPI wheel on Windows without saying so. `scikit-learn<1.6` stays: gplearn 0.4.2, the
   latest release, calls an estimator API that 1.6 removed.
-- **The coverage floor rises from 30% to 44%.** Coverage measures 46% with the emulator tests
-  skipped, as on the hosted runners; the floor keeps two points of margin.
+- **The coverage floor rises from 30% to 46%.** Adding emulator-free unit tests for
+  `src/evaluation/pixel_piml_closed_loop.py` (all 5 control arms, error and death paths against a
+  scripted fake console) and `src/cli.py` command dispatch lifts hardware-independent coverage to
+  47.8% (1,177 passing tests on hosted CI); the floor keeps ~2 points of margin.
+- **Release metadata and documentation polish for `v0.3.0`:** synchronized `pyproject.toml`,
+  `CITATION.cff` (updated abstract and keywords to cover inverse/symbolic identification, neural
+  operators, aquatic physics, `Pixel-PIML`, and the 10.75 ablation), and `CHANGELOG.md` (removed
+  duplicate `Savestate & Asset Management Tooling` entries from `0.2.0` and `0.1.0`); added a
+  6-arc Study Map and fixed the install snippet in `docs/index.md`; updated `CONTRIBUTING.md`
+  (152+ mypy files, savestate verification, hardware CI runner setup) and Section 11 (repository
+  tree, workflows, steps 89-90 for 10.74/10.75, and test/coverage counts).
 - **The emulator tests have a CI home**: `.github/workflows/hardware.yml` runs the whole suite on a
   self-hosted Windows runner that holds a ROM dump (labels `self-hosted, windows, smw-rom`, started
   by hand), with `SMW_REQUIRE_EMULATOR=1` turning a skipped emulator test into an error. The runner
@@ -233,16 +250,6 @@ uncertainty for the identified laws, a documentation site that renders the whole
 gate the LFS migration was missing.
 
 ### Added
-
-- **Savestate & Asset Management Tooling (`scripts/manage_states.py`) and Cryptographic Bundle (`assets/smw_states.tar.gz`)**
-  (README Savestate & Asset Management section, `assets/smw_states.tar.gz`).
-  Provides a standalone management, verification, packaging, and restoration suite for all 15 canonical
-  Super Mario World savestates (.state, 804 KB each) covering 5 stages (`0x2A`, `0x28`, `0x29`, `0x27`, `0x26`)
-  and world map transit nodes. `python scripts/manage_states.py check` reports cryptographic SHA-256 and ROM SHA-1;
-  `python scripts/manage_states.py verify` boots the Snes9x Libretro core and verifies live WRAM addresses (Mario coordinates,
-  game mode `$7E:0100`, translevel `$7E:13BF`, and map cursor `$7E:1F17/$7E:1F19`); `python scripts/manage_states.py bundle`
-  and `unpack` compress and extract `assets/smw_states.tar.gz` with strict manifest validation for offline and reproducible
-  evaluation without requiring Git-LFS. Verified by `tests/test_manage_states.py`.
 
 - **The message-box A pulse reaches the controller stack** (README 10.60). The engine's own message
   boxes suspend the player until the A button arrives, and until now only the recorders, the terrain
@@ -1492,19 +1499,10 @@ tilemap world models, DAgger, distillation, cross-stage generalization).
 
 ### Added
 
-- **Savestate & Asset Management Tooling (`scripts/manage_states.py`) and Cryptographic Bundle (`assets/smw_states.tar.gz`)**
-  (README Savestate & Asset Management section, `assets/smw_states.tar.gz`).
-  Provides a standalone management, verification, packaging, and restoration suite for all 15 canonical
-  Super Mario World savestates (.state, 804 KB each) covering 5 stages (`0x2A`, `0x28`, `0x29`, `0x27`, `0x26`)
-  and world map transit nodes. `python scripts/manage_states.py check` reports cryptographic SHA-256 and ROM SHA-1;
-  `python scripts/manage_states.py verify` boots the Snes9x Libretro core and verifies live WRAM addresses (Mario coordinates,
-  game mode `$7E:0100`, translevel `$7E:13BF`, and map cursor `$7E:1F17/$7E:1F19`); `python scripts/manage_states.py bundle`
-  and `unpack` compress and extract `assets/smw_states.tar.gz` with strict manifest validation for offline and reproducible
-  evaluation without requiring Git-LFS. Verified by `tests/test_manage_states.py`.
-
 - `results/MANIFEST.md` artifact index with CI-enforced provenance (`_meta`), writer,
   command, README-section mapping and checkpoint-freshness gates.
 
-[Unreleased]: https://github.com/PedroM2626/smw-sciml/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/PedroM2626/smw-sciml/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/PedroM2626/smw-sciml/releases/tag/v0.3.0
 [0.2.0]: https://github.com/PedroM2626/smw-sciml/releases/tag/v0.2.0
 [0.1.0]: https://github.com/PedroM2626/smw-sciml/releases/tag/v0.1.0

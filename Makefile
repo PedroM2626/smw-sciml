@@ -15,7 +15,7 @@ help:
 	@echo "install-cuda       pip install -e .[dev] (CUDA 12.6 torch)"
 	@echo "install-info       report resolved ROM/core/dataset paths and torch version"
 	@echo "test               pytest tests/ -q"
-	@echo "test-cov           pytest with coverage (fail under 44%)"
+	@echo "test-cov           pytest with coverage (fail under 46%)"
 	@echo "lint               ruff check src tests scripts"
 	@echo "format             ruff format (rewrites files)"
 	@echo "format-check       ruff format --check (what CI and pre-commit enforce)"
@@ -93,7 +93,7 @@ test:
 	$(PY) -m pytest tests/ -q -p no:cacheprovider
 
 test-cov:
-	$(PY) -m pytest tests/ -q --cov=src --cov-report=term-missing --cov-fail-under=44
+	$(PY) -m pytest tests/ -q --cov=src --cov-report=term-missing --cov-fail-under=46
 
 lint:
 	$(PY) -m ruff check src tests scripts

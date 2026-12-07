@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "smw-pinn"
-version = "0.2.0"
+version = "0.3.0"
 description = "Physics-Informed Neural Networks vs Statistical Models in Super Mario World"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -91,11 +91,12 @@ source = ["src"]
 branch = true
 
 [tool.coverage.report]
-# Measured 2026-11: 46% with the emulator tests skipped, as on the hosted runners (the
-# baseline was 30% in 2026-09). The floor sits two points under it so platform noise does not
-# fail CI; the emulator/closed-loop modules are exercised by .github/workflows/hardware.yml.
-# Raise it as hardware-independent coverage grows - never lower it to make a change pass.
-fail_under = 44
+# Measured 2026-12: 47.8% with the emulator tests skipped, as on the hosted runners (the
+# baseline was 30% in 2026-09 and 46% in 2026-11). The floor sits ~2 points under it so platform
+# noise does not fail CI; the emulator/closed-loop modules are exercised by
+# .github/workflows/hardware.yml. Raise it as hardware-independent coverage grows - never lower
+# it to make a change pass.
+fail_under = 46
 show_missing = true
 skip_covered = false
 exclude_lines = [

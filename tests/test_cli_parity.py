@@ -121,3 +121,66 @@ def test_the_three_two_leg_studies_map_to_their_forward_module() -> None:
         ("corrected-physics", "src.evaluation.corrected_physics_ablation"),
     ):
         assert MODULE_COMMANDS[name] == forward, f"{name} no longer names its forward leg"
+
+
+def test_cli_main_dispatch_and_error_paths(monkeypatch, capsys) -> None:
+    """Exercise src.cli.main() command routing without spawning heavy subprocesses."""
+    from src import cli
+
+    recorded: list[list[str]] = []
+
+    def _fake_run(argv):
+        recorded.append(list(argv))
+        return 0
+
+    monkeypatch.setattr(cli, "_run", _fake_run)
+
+    # Help and catalog
+    assert cli.main([]) == 0
+    assert cli.main(["help"]) == 0
+    assert cli.main(["list"]) == 0
+    out = capsys.readouterr().out
+    assert "quality gates" in out and "entry points" in out
+
+    # install-info runs cleanly without spawning subprocesses
+    assert cli.main(["install-info"]) == 0
+    assert "repository root" in capsys.readouterr().out
+
+    # `run` passthrough and missing-argument error
+    assert cli.main(["run"]) == 2
+    assert cli.main(["run", "--", "src.utils.seed", "--flag"]) == 0
+    assert recorded[-1] == ["src.utils.seed", "--flag"]
+
+    # Check command and check-all
+    assert cli.main(["lint"]) == 0
+    assert recorded[-1] == cli.CHECK_COMMANDS["lint"]
+    recorded.clear()
+    assert cli.main(["check-all"]) == 0
+    assert len(recorded) == 4
+
+    # Module command injects default config and fixed flags unless overridden
+    recorded.clear()
+    assert cli.main(["benchmark"]) == 0
+    assert recorded[-1] == [
+        "src.training.benchmark_experiment",
+        "--config",
+        "configs/benchmark.yaml",
+    ]
+    assert cli.main(["full-clearance"]) == 0
+    assert recorded[-1] == [
+        "src.evaluation.evaluate_full_level_clearance",
+        "--no-message-box-hygiene",
+    ]
+
+    # smoke-all iterates SMOKE_RUNS
+    recorded.clear()
+    assert cli.main(["smoke-all"]) == 0
+    assert len(recorded) == len(cli.SMOKE_RUNS)
+
+    # Unknown command returns exit code 2
+    assert cli.main(["not-a-real-command"]) == 2
+
+    # Failure propagation in check-all and smoke-all
+    monkeypatch.setattr(cli, "_run", lambda argv: 1)
+    assert cli.main(["check-all"]) == 1
+    assert cli.main(["smoke-all"]) == 1

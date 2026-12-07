@@ -6,17 +6,21 @@ authors:
   - family-names: Lahoz
     given-names: Pedro Morato
     email: pedromoratolahoz@gmail.com
-version: 0.2.0
-date-released: 2026-10-24
+version: 0.3.0
+date-released: 2026-12-06
 license: MIT
 repository-code: "https://github.com/PedroM2626/smw-sciml"
 url: "https://github.com/PedroM2626/smw-sciml"
 keywords:
   - physics-informed-neural-networks
+  - scientific-machine-learning
   - model-based-reinforcement-learning
   - world-models
   - model-predictive-control
+  - neural-operators
+  - symbolic-regression
+  - control-barrier-functions
   - super-mario-world
   - snes
   - libretro
-abstract: "Empirical benchmark of physics-informed world models (hard residual PINN, soft PINN, ensembles, tilemap and multi-entity variants) against statistical MLP/LSTM baselines for discrete-time dynamics modeling of Super Mario World (SNES) from genuine WRAM telemetry, including closed-loop MPC, Dyna-PPO, DAgger and cross-stage generalization."
+abstract: "Empirical benchmark and audited SciML study of physics-informed world models (hard residual PINN, soft PINN, neural operators, ensembles, tilemap and multi-entity variants), inverse parameter identification and sparse/symbolic law discovery (terrestrial and aquatic regimes), and closed-loop control (MPC, Dyna-PPO, DAgger, end-to-end Pixel-PIML with discrete CBFs, and PIML-PPO with four-arm ablation) on genuine Super Mario World (SNES) WRAM telemetry and PPU frames."

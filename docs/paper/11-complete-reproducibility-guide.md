@@ -5,7 +5,15 @@
 ### 11.1 Consolidated Repository Structure
 ```
 smw-pinn/
-├── .github/workflows/ci.yml            # CI: ruff + pytest + coverage on ubuntu-latest
+├── .github/workflows/
+│   ├── ci.yml                          # CI: ruff + mypy + pytest + coverage on ubuntu & windows
+│   ├── docs.yml                        # Documentation site build & GitHub Pages publish
+│   └── hardware.yml                    # Manual self-hosted Windows runner with SMW_REQUIRE_EMULATOR=1
+├── assets/
+│   └── smw_states.tar.gz               # Cryptographic bundle of all 15 canonical savestates
+├── docs/
+│   ├── index.md                        # Documentation site landing page & study map
+│   └── paper/                          # Modular research document (Sections 1-12, 10.1-10.75)
 ├── configs/                            # YAML benchmark configs (CLI-overridable)
 │   ├── base.yaml / benchmark.yaml      # Full 4-model benchmark defaults
 │   ├── multiseed.yaml                  # K=10 significance study defaults
@@ -199,8 +207,9 @@ smw-pinn/
 │       ├── spatial_holdout_benchmark.py     # OOD-with-danger holdout (X>700, CI-safe)
 │       ├── render_level_clearance_video.py # Telemetry HUD video/GIF renderer
 │       ├── render_comparison_animation.py # Synchronized trajectory animation generator
-│       └── pixel_piml_closed_loop.py        # End-to-end pixel perception with PIML closed-loop safety filter (§10.73)
-├── tests/ (340+ tests: unit + regression + smoke + emulator-guarded integration)
+│       ├── pixel_piml_closed_loop.py        # End-to-end pixel perception with PIML closed-loop safety filter (§10.73)
+│       └── piml_sciml_ablation.py           # Four-arm PIML-PPO ablation: SciML terms vs demonstration anchor (§10.75)
+├── tests/ (1,138+ tests: unit + regression + smoke + emulator-guarded integration)
 │   ├── conftest.py                        # requires_emulator guard (Windows DLL)
 │   ├── test_losses.py                     # Unit tests for physics loss functions
 │   ├── test_models.py                     # Unit tests for tensor shapes and forward passes
@@ -226,7 +235,7 @@ smw-pinn/
 │   ├── test_unified_multimodal.py         # Unit tests for unified multimodal PINN
 │   ├── test_cross_level_control.py        # Unit tests for Stage-B control utilities
 │   ├── test_seed.py                       # Unit tests for deterministic seeding
-│   ├── test_kinematics_modes.py           # The corrected modes exist; the defaults did not move
+│   ├── test_kinematics_modes.py           # The corrected physics modes exist and are the code defaults
 │   ├── test_typography.py                 # What converts out of math, and what must not
 │   ├── test_experiment.py                 # Unit tests for experiment logger
 │   ├── test_pixel_perception.py           # Frame conversion, CNN estimator, vision data
@@ -254,9 +263,12 @@ smw-pinn/
 │   ├── test_smoke_runs.py                 # Every configs/smoke_*.yaml is accepted + runs
 │   ├── test_english_only.py               # Repo text stays English-only
 │   ├── test_aquatic_physics_identification.py # Aquatic fluid physics parameter identification tests (§10.72)
-│   └── test_pixel_piml_closed_loop.py   # Closed-loop pixel-to-action PIML verification tests (§10.73)
+│   ├── test_pixel_piml_closed_loop.py   # Closed-loop pixel-to-action PIML verification tests (§10.73)
+│   ├── test_piml_stage_ppo.py           # PIML-PPO stage clearance and verdict regression tests (§10.71, §10.74)
+│   ├── test_piml_stage_ppo_units.py     # Unit tests for PIML-PPO trainer, aquatic ID & archive helpers
+│   └── test_manage_states.py            # Savestate bundle, SHA-256 check, and manifest verification tests
 ├── pyproject.toml                         # Python package and pytest configuration
-├── README.md                              # Complete experimental documentation and benchmark report
+├── README.md                              # Landing page, executive summary, stage coverage, and Contents index
 ├── CONTRIBUTING.md                        # Setup, canonical commands, conventions
 ├── CITATION.cff                           # Citation metadata
 ├── LICENSE                                # MIT license
@@ -747,6 +759,16 @@ python -m src.inverse.aquatic_physics_identification
 #     evaluate the 2-frame CNN estimator with discrete CBF safety filtering in closed loop on SNES.
 #     Needs core + ROM, ~4 min. Writes results/pixel_piml_closed_loop_metrics.json.
 python -m src.evaluation.pixel_piml_closed_loop
+
+# 89. Aquatic stage clearance by PIML-PPO on stage 0x26, Yoshi's Island 4 (10.74):
+#     train and verify pulsed hydrodynamic swimming across the pipe into the second room and goal tape.
+#     Needs core + ROM, ~5 min. Writes results/piml_stage_ppo_aquatic_0x26_metrics.json.
+python -m src.training.piml_stage_ppo --stages 0x26
+
+# 90. Four-arm ablation of PIML-PPO across stages 0x29, 0x27, and 0x26 (10.75):
+#     compare full, no_sciml, no_imitation, and no_imitation_no_sciml across 3 seeds.
+#     Needs core + ROM, ~1 h on GPU. Writes results/piml_sciml_ablation_metrics.json.
+python -m src.evaluation.piml_sciml_ablation
 ```
 
 ### 11.6 Engineering Workflows (CI, Configs, Parity Baselines, Regression Gates)
@@ -754,15 +776,15 @@ python -m src.evaluation.pixel_piml_closed_loop
 ```bash
 # Canonical install (imports `from src...`) + shortcuts:
 pip install -e ".[dev]"
-make test        # 340+ unit/smoke/guard tests (emulator tests skip off-Windows)
-make test-cov    # with coverage gate (fail under 44%)
+make test        # 1,138+ unit/smoke/guard tests (emulator tests skip off-Windows)
+make test-cov    # with coverage gate (fail under 46%)
 make lint        # ruff check src tests scripts
 make format      # ruff format src tests scripts
 make format-check # ruff format --check (what CI runs)
-make typecheck   # mypy on typed core modules
+make typecheck   # mypy on the whole src/ package
 make check-all   # lint + format-check + typecheck + test-cov (the full gate)
 make reproduce   # fast CPU smoke benchmark (configs/reproduce.yaml)
-make smoke-all   # seconds-scale runs of $12 studies -> results_smoke/ (ignored)
+make smoke-all   # seconds-scale runs of 10 smoke studies -> results_smoke/ (ignored)
 make benchmark sample-efficiency multiseed
 make inverse-transfer symbolic-inverse symbolic-tilemap symbolic-engines  # The inverse-problem studies (10.40, 10.43, 10.43.8, 10.43.9)
 make inverse-mpc                             # Closed-loop inverse-model comparison (10.44, needs hardware)
@@ -780,7 +802,7 @@ smw-pinn check-all # the same gate on Windows, where `make` is usually unavailab
 * **New frontiers (§10.31–§10.36):** pixel perception (`src/perception/`), hierarchical A\*+MPC (`src/planning/global_planner.py`), reflex ablation + TD-MPC value, connected orphans, spatial-holdout OOD. Emulator-dependent tests skip off-Windows via `@requires_emulator`; Yoshi's Island 2 capture is documented as blocked in §10.36 (with `results/yi2_capture_attempt.json` as the evidence artifact).
 * **Reference baselines and audit tooling (§10.37–§10.38):** the zero-parameter engine-rule model (`src/models/analytical_kinematics.py`), the oracle-MPC comparison (`src/evaluation/analytical_baselines.py --hardware`), the closed-loop reproduction audit and the episode-preamble probe (`src/evaluation/mbrl_mpc_benchmark.py --reproduction-check / --preamble-probe`).
 * **Asset paths in one place (`src/utils/paths.py`):** the Libretro core, ROM, savestates, datasets and every `results/` output resolve through repo-root-anchored, `SMW_*`-overridable helpers (`require_rom`, `require_core`, `results_file`, `checkpoint_file`), so entry points behave identically from any working directory and a missing ROM produces an acquisition message instead of a traceback. The WRAM register map lives in `src/environment/wram.py`.
-* **Cross-platform runner (`src/cli.py`):** `pip install -e .` exposes `smw-pinn`, whose subcommands mirror the Makefile's study targets (`smw-pinn baselines`, `smw-pinn multiseed`, `smw-pinn sindy`, `smw-pinn corrected-physics`) plus a generic `smw-pinn run <module> [args...]`; `tests/test_cli_parity.py` refuses a Makefile study target with no subcommand, which is how ten of them (10.45-10.56) had quietly gone unregistered. The mypy typed-core list lives here, so `make`, CI and `smw-pinn` cannot drift apart.
+* **Cross-platform runner (`src/cli.py`):** `pip install -e .` exposes `smw-pinn`, whose subcommands mirror the Makefile's study targets (`smw-pinn baselines`, `smw-pinn multiseed`, `smw-pinn sindy`, `smw-pinn corrected-physics`) plus a generic `smw-pinn run <module> [args...]`; `tests/test_cli_parity.py` refuses a Makefile study target with no subcommand, which is how ten of them (10.45-10.56) had quietly gone unregistered. The mypy configuration (`src`) lives here, so `make`, CI and `smw-pinn` cannot drift apart.
 * **Provenance and artifact index:** every artifact written by these tools embeds a `_meta` block (git SHA and dirty flag, library/CUDA versions, seed, command, UTC timestamp) via `src/utils/provenance.py:write_metrics`, and `results/MANIFEST.md` maps artifact → writer → command → README section. `tests/test_results_manifest.py` fails CI on an ownerless artifact, a fictional writer, a dangling claim, a growing `_meta` exemption list, a checkpoint newer than the result that used it, or a §10 headline that no longer matches its artifact.
 * **Fast smoke tests for the §10 studies:** eighteen emulator-free studies that otherwise need minutes or a GPU also ship a seconds-scale config (`configs/smoke_multiseed.yaml`, `smoke_sample_efficiency.yaml`, `smoke_pinn_ensemble.yaml`, `smoke_unified_ppo.yaml`, `smoke_set_multi_entity.yaml`, `smoke_deeponet.yaml`, `smoke_operators.yaml`, `smoke_symbolic_inverse.yaml`, `smoke_symbolic_tilemap.yaml`, `smoke_symbolic_engines.yaml`, `smoke_physics_injection.yaml`, `smoke_metric_decomposition.yaml`, `smoke_plateau_provenance.yaml`, `smoke_projection_cell.yaml`, `smoke_gate_excitation.yaml`, `smoke_effective_velocity.yaml`, `smoke_neural_ode.yaml`, `smoke_sindy.yaml`) plus the seconds-scale §10.54 audit, which needs no config at all, and `make smoke` / `smw-pinn smoke-all` runs them all into `results_smoke/` (git-ignored, so a smoke run can never overwrite a published artifact). `tests/test_smoke_runs.py` executes the two cheapest and contract-checks every config against its entry point's real `--help` output, because a config key the parser does not know is silently ignored. The studies that genuinely need the Libretro core and ROM (the §10.18–§10.34 recordings, the §10.44 closed-loop comparison, the §10.47 grid, the §10.51 projection arms, the §10.53 convention arms and the §10.55 integrator arms flown on the console, and the two excitation recorders of §10.45 and §10.52) are covered by `tests/test_hardware_loops.py` instead.
 * **Standardized episode preamble:** closed-loop episodes start with `SnesLibretroEmulator.start_episode()` (restore savestate → force gameplay mode `0x14` → warm-up frames → read state). Before it existed, ~15 scripts copy-pasted three different versions of that preamble and the difference was worth 3.4x progress (§10.38.1).
