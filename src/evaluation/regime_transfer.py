@@ -24,6 +24,7 @@ from src.models.analytical_kinematics import AnalyticalKinematicsDynamics
 from src.models.pinn_invariant import TranslationInvariantPINNDynamics
 from src.models.statistical_lstm import StatisticalLSTMDynamics
 from src.planning.mpc_planner import ACTION_BUTTONS
+from src.utils.logging import get_logger
 from src.utils.paths import CORE_PATH, ROM_PATH, checkpoint_file, data_dir, state_path
 from src.utils.provenance import build_provenance, write_metrics
 
@@ -275,7 +276,7 @@ def main() -> None:
     torch.set_num_threads(1)
     torch.manual_seed(42)
     data = collect()
-    print(report_inputs(data), flush=True)
+    get_logger(__name__).info("Inputs %s", report_inputs(data))
     with np.load(data_dir() / "smw_gameplay_dataset.npz") as archive:
         cap = float(np.abs(archive["states"][:, 2]).max())
     train, test = adaptation_split(data["t26"])
@@ -294,7 +295,7 @@ def main() -> None:
         models={},
     )
     for name, model, digest in models():
-        print(name, flush=True)
+        get_logger(__name__).info("Evaluating %s", name)
         result["models"][name] = dict(sha256=digest, **measure(model, data, cap))
     write_metrics(
         args.output_dir / "regime_transfer_metrics.json",

@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 
 from src.evaluation.pixel_piml_closed_loop import run_pixel_piml_study
+from src.utils.logging import get_logger
 from src.utils.paths import checkpoint_file, state_path
 from src.utils.provenance import build_provenance, write_metrics
 
@@ -76,7 +77,9 @@ def main() -> None:
                 output_dir=scratch,
             )
             cases.append(summarize(record))
-            print(f"Finished {len(cases)} {state} {sd} {beta}", flush=True)
+            get_logger(__name__).info(
+                "Finished %d %s noise=%s beta=%s", len(cases), state, sd, beta
+            )
     files = [state_path(s) for s in STATES] + [
         checkpoint_file(name)
         for name in (

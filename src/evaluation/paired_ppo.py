@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from src.evaluation.piml_sciml_ablation import ARMS, NO_SCIML, STAGES, stage_tag
+from src.utils.logging import get_logger
 from src.utils.provenance import build_provenance
 
 VARIANTS: dict[str, dict[str, Any]] = {
@@ -97,7 +98,7 @@ def main() -> None:
             tmp = target.with_suffix(".tmp")
             tmp.write_text(json.dumps(row, allow_nan=False))
             tmp.replace(target)
-            print(n, len(jobs), target, row["seconds"], flush=True)
+            get_logger(__name__).info("%s/%s %s in %.2f s", n, len(jobs), target, row["seconds"])
 
 
 if __name__ == "__main__":

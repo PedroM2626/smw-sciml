@@ -1511,7 +1511,8 @@ tilemap world models, DAgger, distillation, cross-stage generalization).
 - `results/MANIFEST.md` artifact index with CI-enforced provenance (`_meta`), writer,
   command, README-section mapping and checkpoint-freshness gates.
 
-[Unreleased]: https://github.com/PedroM2626/smw-sciml/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/PedroM2626/smw-sciml/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/PedroM2626/smw-sciml/releases/tag/v0.3.1
 [0.3.0]: https://github.com/PedroM2626/smw-sciml/releases/tag/v0.3.0
 [0.2.0]: https://github.com/PedroM2626/smw-sciml/releases/tag/v0.2.0
 [0.1.0]: https://github.com/PedroM2626/smw-sciml/releases/tag/v0.1.0
