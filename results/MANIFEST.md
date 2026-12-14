@@ -158,6 +158,8 @@ through the installed console script: `smw-pinn benchmark`, `smw-pinn multiseed`
 | `pixel_estimator_full_stage_metrics.json` | `src/training/train_pixel_estimator.py` | no | 10.73 |
 | `pixel_piml_full_clearance_metrics.json` | `src/evaluation/pixel_piml_closed_loop.py` | yes | 10.73 |
 | `piml_stage_ppo_aquatic_0x26_metrics.json` | `src/training/piml_stage_ppo.py` | yes | 10.74 |
+| `visual_robustness_metrics.json` | `src/evaluation/visual_robustness.py` | yes | 10.76 |
+| `paired_ppo_metrics.json` | `src/evaluation/paired_analysis.py` | yes | 10.77 |
 
 ## Input freshness
 
@@ -176,6 +178,7 @@ Commit dates only exist if the checkout carries history, so CI clones with
 judging every dependency pair a tie.
 
 ```freshness
+      visual_robustness_metrics.json <- pixel_estimator_retrain_level_pair_best.pt pixel_estimator_full_stage_best.pt dagger_policy_best.pt
       mbrl_mpc_metrics.json         <- pinn_hard_best.pt pinn_soft_best.pt mlp_best.pt
       oracle_mpc_metrics.json       <- pinn_hard_best.pt
       mpc_reproduction_metrics.json <- pinn_hard_best.pt pinn_soft_best.pt mlp_best.pt

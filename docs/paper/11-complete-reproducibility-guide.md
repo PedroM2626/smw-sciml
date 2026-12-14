@@ -1,4 +1,4 @@
-[← 10.75](10-75-what-the-physics-informed-terms-of-piml.md) · [Contents](../../README.md#contents) · [12 →](12-scientific-integrity-statement.md)
+[← 10.77](10-77-paired-ppo-and-component-ablations.md) · [Contents](../../README.md#contents) · [12 →](12-scientific-integrity-statement.md)
 
 ## 11. Complete Reproducibility Guide
 
@@ -209,7 +209,7 @@ smw-pinn/
 │       ├── render_comparison_animation.py # Synchronized trajectory animation generator
 │       ├── pixel_piml_closed_loop.py        # End-to-end pixel perception with PIML closed-loop safety filter (§10.73)
 │       └── piml_sciml_ablation.py           # Four-arm PIML-PPO ablation: SciML terms vs demonstration anchor (§10.75)
-├── tests/ (1,138+ tests: unit + regression + smoke + emulator-guarded integration)
+├── tests/ (tests: unit + regression + smoke + emulator-guarded integration)
 │   ├── conftest.py                        # requires_emulator guard (Windows DLL)
 │   ├── test_losses.py                     # Unit tests for physics loss functions
 │   ├── test_models.py                     # Unit tests for tensor shapes and forward passes
@@ -776,7 +776,7 @@ python -m src.evaluation.piml_sciml_ablation
 ```bash
 # Canonical install (imports `from src...`) + shortcuts:
 pip install -e ".[dev]"
-make test        # 1,138+ unit/smoke/guard tests (emulator tests skip off-Windows)
+make test        # unit/smoke/guard tests (emulator tests skip off-Windows)
 make test-cov    # with coverage gate (fail under 46%)
 make lint        # ruff check src tests scripts
 make format      # ruff format src tests scripts
