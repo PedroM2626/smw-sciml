@@ -55,7 +55,7 @@ The repository systematically explores every stage reachable through authentic w
 * **Full-Stage Multi-Modal Dashboards (§10.71):** Every completed stage is captured in synchronized multi-modal video format ([`results/figures/dashboard_level_1.mp4`](results/figures/dashboard_level_1.mp4), [`dashboard_level_2.mp4`](results/figures/dashboard_level_2.mp4), [`dashboard_level_3.mp4`](results/figures/dashboard_level_3.mp4), [`dashboard_level_4.mp4`](results/figures/dashboard_level_4.mp4), [`dashboard_level_5.mp4`](results/figures/dashboard_level_5.mp4), and the unified composite [`results/figures/all_covered_stages.mp4`](results/figures/all_covered_stages.mp4)).
 * **Aquatic Physics Identification & Full Clearance (§10.72, §10.74):** Transitioning into fluid (`$7E:0075 = 1`) reduces downward acceleration by **91.8%** ($g_{\text{water}} \approx 0.48\text{ subpx/f}$ vs $g_{\text{air}} \approx 5.87\text{ subpx/f}$) and replaces jump parabola mechanics with a rising-edge pulsed swimming impulse ($J_{\text{water}} \approx -24.0\text{ subpx/f}$). In §10.74, a physics-informed policy (`PIMLStageActorCritic`) executes pulsed hydrodynamic swimming ($B=1$ subframes 0-1, $B=0$ subframes 2-3) and ascending swimming ($UP+B$) to clear underwater barriers, traversing $2735.6\text{ px}$ to a pipe at frame 1,860 and, in the second room it leads to, triggering the goal tape at frame 2,052 (recording through mode march `0x14 \to 0x0F \to 0x14 \to 0x0C \to 0x0D \to 0x0E` in 2,840 frames) to conclude the stage with untouched lives ($4 \to 4$).
 * **What the physics-informed terms contribute (§10.75):** a four-arm ablation of `PIML-PPO` (with and without the physics-informed terms, with and without the demonstration anchor; 3 stages x 3 seeds). Without the anchor no arm clears any stage (0 of 18); with it, the clear is made by the final cross-entropy polish (2 of 18 clear after the PPO epochs, 12 after the polish), and the physics-informed terms move the clear rate from 5 of 9 to 7 of 9 (p = 0.62), with opposite signs on different stages - the data cannot say whether they contribute.
-* **Closed-Loop Pixel Perception with SciML Barriers (§10.73):** End-to-end visual control coupling a 2-frame RGB convolutional encoder with Discrete Control Barrier Functions (`DiscreteCBFCategoricalFilter`, $\beta_{\text{cbf}} = 0.25$) achieves autonomous forward displacement with strictly **$0.0000$ physics violations**. Retraining on the full-stage spatial domain ($R^2 = 0.9918$ for $X$, $0.9504$ for $v_x$) extends autonomous pixel navigation to **$2639.3\text{ px}$** under unconstrained control and **$1671.3\text{ px}$** under the amortized neural policy (`DistilledActorPolicy`) with discrete CBF filtering on visual estimates.
+* **Pixel control (§10.73, corrected):** The historical 2,639.3 px maximum used fixed action scores with noise. The neural actor with a visual estimate and CBF reached 1,671.3 px. Zero mean penalty applied to the short filtered heuristic run only. Compare the learned actor with its unfiltered counterpart using `python -m src.evaluation.pixel_piml_closed_loop --full-stage --output-dir runs/replication`.
 
 ---
 
@@ -204,7 +204,7 @@ python -m venv .venv
 .venv\Scripts\activate   # Windows: the bundled Libretro core is a Windows DLL
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu126
 pip install -e ".[dev]"
-python scripts/manage_states.py check   # verify ROM & 15 savestates
+python scripts/manage_states.py check --require-rom   # verify ROM & 15 savestates
 python scripts/manage_states.py verify  # verify live RAM states via emulator
 make test                # or: smw-pinn test-cov (1,138+ unit & regression tests)
 make reproduce           # the CPU benchmark of Section 8 in minutes
@@ -214,6 +214,14 @@ The commercial ROM is not distributed: supply your own dump and verify the SHA-1
 ([Section 11.2](docs/paper/11-complete-reproducibility-guide.md#112-environment-setup)).
 Everything emulator-free - the identification studies, the operator benchmarks, the conformal
 intervals of Section 10.56.1 - runs without it.
+
+### Replication environment
+
+Use a fresh virtual environment without global site packages. The reference
+Windows environment uses Python 3.10.11. Install the matching GPU wheel first
+with `python -m pip install torch==2.5.1+cu121 --index-url https://download.pytorch.org/whl/cu121`,
+then `python -m pip install -r requirements.lock`, `python -m pip install -e . --no-deps`
+and `python -m pip check`. The portable development install above supports other machines.
 
 ## Where things are
 

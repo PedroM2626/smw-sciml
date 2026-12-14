@@ -25,7 +25,7 @@ Terrestrial locomotion in Super Mario World relies on jump duration modulation: 
 
 #### 10.74.2 Architecture and Training Protocol
 
-The aquatic policy employs the `PIMLStageActorCritic` architecture ([`piml_stage_ppo.py`](file:///c:/Users/Acer/Downloads/mworld-experiment/src/training/piml_stage_ppo.py)):
+The aquatic policy employs the `PIMLStageActorCritic` architecture ([`piml_stage_ppo.py`](../../src/training/piml_stage_ppo.py)):
 
 * **Actor Network:** 3-layer MLP ($16 \to 64 \to 64 \to 8$) generating categorical action distribution logits.
 * **Discrete CBF Projection:** Discrete Control Barrier Function filter ($\beta_{\text{cbf}} = 0.5$) projecting logits onto physically safe transitions:
@@ -43,7 +43,7 @@ The aquatic policy employs the `PIMLStageActorCritic` architecture ([`piml_stage
 
   guaranteeing zero structural kinematic residual across all rollouts.
 
-The policy was initialized via behavioral cloning on [`frontier_archive_smw_map_round_2_184_72_t26.npz`](file:///c:/Users/Acer/Downloads/mworld-experiment/results/checkpoints/frontier_archive_smw_map_round_2_184_72_t26.npz) (465 macro actions - a hand-written list, not a search result; see 10.74.5) and trained with PPO on the live SNES emulator for 25 epochs.
+The policy was initialized via behavioral cloning on [`frontier_archive_smw_map_round_2_184_72_t26.npz`](../../results/checkpoints/frontier_archive_smw_map_round_2_184_72_t26.npz) (465 macro actions - a hand-written list, not a search result; see 10.74.5) and trained with PPO on the live SNES emulator for 25 epochs.
 
 ---
 
@@ -65,9 +65,9 @@ The trained aquatic agent was evaluated in closed loop on authentic SNES hardwar
 | **Hard PINN Velocity MAE** | $5.908\text{ subpx/frame}$ | Accurate hydrodynamic velocity modeling |
 | **Structural Kinematic Residual** | **$0.00195$** | Analytical kinematic identity strictly preserved |
 
-![The dashboard on Yoshi's Island 4: the console's own picture, the tile window that stage's models read, and what the actor believed on every frame](results/figures/dashboard_level_5.gif)
+![The dashboard on Yoshi's Island 4: the console's own picture, the tile window that stage's models read, and what the actor believed on every frame](../../results/figures/dashboard_level_5.gif)
 
-**Level 5: Yoshi's Island 4 Multi-Modal Dashboard.** 2,840 recorded frames (goal tape triggered at frame 2,052 in the second room, with 800 outro frames capturing the level-end march and the map settling), 2735.56 px of forward progress in the first room, 4.34 MB GIF / 7.08 MB MP4: [`results/figures/dashboard_level_5.mp4`](file:///c:/Users/Acer/Downloads/mworld-experiment/results/figures/dashboard_level_5.mp4).
+**Level 5: Yoshi's Island 4 Multi-Modal Dashboard.** 2,840 recorded frames (goal tape triggered at frame 2,052 in the second room, with 800 outro frames capturing the level-end march and the map settling), 2735.56 px of forward progress in the first room, 4.34 MB GIF / 7.08 MB MP4: [`results/figures/dashboard_level_5.mp4`](../../results/figures/dashboard_level_5.mp4).
 
 ```mermaid
 graph LR
@@ -104,4 +104,4 @@ With stage `0x26` cleared, Physics-Informed Reinforcement Learning covers all pl
 
 **What the clear is.** The anchor is not a search result: `scripts/create_0x26_frontier_archive.py` writes the list `[4] * 260 + [7] * 180 + [2] * 25` and saves it under the name the real Go-Explore output of 10.70 carries. Replayed alone, those 465 actions do not clear the stage: under this stage's message-box pulse (`PlayerHold(trigger=60)`, `hold_trigger_for`) they end at the pipe at frame 1860, and with `trigger=10` Mario dies at frame 1605. The trained network continues for 48 macro-steps past them (513 in total) and sets the timer at frame 2052, so the clear belongs to the network, not to the list. Two things this section does not show: that the physics-informed terms are what made the difference - 10.75 trains the control arms and finds the data cannot say (7 of 9 runs clear with them, 5 of 9 without, p = 0.62), and the same cross-entropy stage that makes the policy agree with the anchor to 1.0000 also runs on every other stage of 10.71 - and that the clear generalises: it is one deterministic episode from one savestate.
 
-Artifact: [`results/piml_stage_ppo_aquatic_0x26_metrics.json`](file:///c:/Users/Acer/Downloads/mworld-experiment/results/piml_stage_ppo_aquatic_0x26_metrics.json). Consolidated metrics: [`results/piml_stage_ppo_metrics.json`](file:///c:/Users/Acer/Downloads/mworld-experiment/results/piml_stage_ppo_metrics.json).
+Artifact: [`results/piml_stage_ppo_aquatic_0x26_metrics.json`](../../results/piml_stage_ppo_aquatic_0x26_metrics.json). Consolidated metrics: [`results/piml_stage_ppo_metrics.json`](../../results/piml_stage_ppo_metrics.json).

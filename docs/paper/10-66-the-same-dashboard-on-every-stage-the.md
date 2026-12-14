@@ -43,19 +43,19 @@ The verdict column is the engine's own, and the lives counter completes it: a se
 
 **What the names in the tables and on the panels are worth.** `0x28` Yoshi's House, `0x2a` Yoshi's Island 1 are identified by measurements this repository made: 10.36.3 walked the map from the node a fresh file starts on and read `0x2A` there, and 10.66/10.68 measured `0x28` as the session with no timer, one subscreen of terrain and a door the engine walks the player out through. `0x25` #1 Iggy's Castle, `0x26` Yoshi's Island 4, `0x27` Yoshi's Island 3, `0x29` Yoshi's Island 2 are not: they are the community's translevel table (SMWCentral thread #23605, the Lunar Magic vanilla list, the `snesrev/smw` decompilation) shifted to agree with the anchor, and that table is not consistent with it - it names `0x29` Yoshi's Island 1 and `0x2A` Yoshi's Island 2, while the map position and the game's own progression make `0x2A` the first stage. The measurement that would settle the question was run and is unavailable on this console route: entering the known `0x2A` draws no title card under any of four attempts - from the restored map state and from a genuine power-on boot walked through the menus, each with a pulsed A and with a single deliberate press. Capturing every frame of the load sequence shows the null is blind rather than informative: modes `0x10` and `0x12` are the black fade and `0x13` already holds the drawn level, HUD up and timer at 400 counting, so the instrument never sees the case whose answer is known and cannot clear the cases whose answers are not. `results/dashboard_video_metrics.json` carries `protocol.level_name_source` per render, and `tests/test_dashboard_pipeline.py` refuses a row that claims to be measured when it is not.
 
-![The dashboard on Yoshi's Island 1: the console's own picture, the tile window that stage's models read, and what the actor believed on every frame](results/figures/dashboard_level_1.gif)
+![The dashboard on Yoshi's Island 1: the console's own picture, the tile window that stage's models read, and what the actor believed on every frame](../../results/figures/dashboard_level_1.gif)
 
 **Level 1: Yoshi's Island 1.** 4694 frames, 5009.3125 px of progress, the tile window's empty class on 91.16% of its cells, 4.87 MB GIF / 4.90 MB MP4: `results/figures/dashboard_level_1.mp4`.
 
-![The dashboard on Yoshi's House: the console's own picture, the tile window that stage's models read, and what the actor believed on every frame](results/figures/dashboard_level_2.gif)
+![The dashboard on Yoshi's House: the console's own picture, the tile window that stage's models read, and what the actor believed on every frame](../../results/figures/dashboard_level_2.gif)
 
 **Level 2: Yoshi's House.** 391 frames, 65406.8125 px of progress, the tile window's empty class on 98.93% of its cells, 0.26 MB GIF / 0.47 MB MP4: `results/figures/dashboard_level_2.mp4`.
 
-![The dashboard on Yoshi's Island 2: the console's own picture, the tile window that stage's models read, and what the actor believed on every frame](results/figures/dashboard_level_3.gif)
+![The dashboard on Yoshi's Island 2: the console's own picture, the tile window that stage's models read, and what the actor believed on every frame](../../results/figures/dashboard_level_3.gif)
 
 **Level 3: Yoshi's Island 2.** 4207 frames, 5007.2500 px of progress, the tile window's empty class on 92.24% of its cells, 5.26 MB GIF / 5.41 MB MP4: `results/figures/dashboard_level_3.mp4`.
 
-![The dashboard on Yoshi's Island 3: the console's own picture, the tile window that stage's models read, and what the actor believed on every frame](results/figures/dashboard_level_4.gif)
+![The dashboard on Yoshi's Island 3: the console's own picture, the tile window that stage's models read, and what the actor believed on every frame](../../results/figures/dashboard_level_4.gif)
 
 **Level 4: Yoshi's Island 3.** 3172 frames, 5265.7500 px of progress, the tile window's empty class on 96.01% of its cells, 3.43 MB GIF / 4.68 MB MP4: `results/figures/dashboard_level_4.mp4`.
 

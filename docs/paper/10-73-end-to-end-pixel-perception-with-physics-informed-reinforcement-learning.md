@@ -10,24 +10,23 @@ Sections 10.39 and 10.71 established that Physics-Informed Reinforcement Learnin
 3. **Safety Projection Under Perceptual Uncertainty:** The Discrete Control Barrier Function filter (`DiscreteCBFCategoricalFilter`, $\beta_{\text{cbf}} = 0.25$) projects the policy logits onto the admissible action set using the *visually estimated* coordinates $\hat s_t$, filtering unsafe sprint commands and ceiling/wall collisions before sending the joypad signal to the emulator bus.
 4. **Passive Ground-Truth Tracking:** Console WRAM is read in parallel strictly as an unprivileged evaluator to score visual tracking error ($\text{MAE}$, $R^2$), safety violations, and physical progress.
 
+**Correction (December 2026).** The tables below preserve historical measurements. The random arm samples uniformly. The `unconstrained` arm chooses fixed logits plus Gaussian noise, and `piml_cbf` filters a heuristic proposal with a different noise scale. Only the two neural arms share a learned visual proposal. The current hold operator can inject a button independently of that proposal. A seed changes stochastic proposals but does not make deterministic neural repeats independent. The violation column averages penalty magnitudes per decision. A zero on one run is no guarantee.
+
 #### 10.73.1 Closed-Loop Hardware Benchmark Results
 
 Three comparative arms were flown from `smw_yoshi_island_1_level.state` over independent random seeds ($n=3$, seeds 42, 43, 44) under a 500-frame episode budget:
 
-| Evaluated Control Arm | Input Sensing Modality | Safety Filter | Mean Forward Progress (px) | Max Progress Single Run (px) | Executed Action Physics Violation Rate | Survival Rate (Deaths / Runs) |
+| Evaluated Control Arm | Input Sensing Modality | Safety Filter | Mean Forward Progress (px) | Max Progress Single Run (px) | Executed Action Physics Violation Rate | Deaths / Runs |
 |---|---|---|:---:|:---:|:---:|:---:|
-| **Visual Random Baseline** | 2-Frame RGB Pixels | None | 261.15 ± 83.24 px | 362.1 px | 0.0000 | 0 / 3 (0%) |
-| **Unconstrained Visual Policy** | 2-Frame RGB Pixels | None | 1041.40 ± 26.30 px | 1078.2 px | 0.0053 | 0 / 3 (0%) |
+| **Random baseline** | No proposal input | None | 261.15 ± 83.24 px | 362.1 px | 0.0000 | 0 / 3 (0%) |
+| **Fixed logits + noise** | No proposal input | None | 1041.40 ± 26.30 px | 1078.2 px | 0.0053 | 0 / 3 (0%) |
 | **Physics-Informed Visual Policy (`Pixel-PIML`)** | 2-Frame RGB Pixels | **Discrete CBF** ($\beta = 0.25$) | **1198.04 ± 143.20 px** | **1308.5 px** | **0.0000 (0 violations)** | 0 / 3 (0%) |
 
 Key empirical findings:
 
-1. **Superior Autonomous Navigation Under Raw Pixels:** The `Pixel-PIML` agent achieves a mean forward progress of **$1198.04\text{ px}$**, surpassing the unconstrained visual policy by **$+156.64\text{ px}$** and reaching peak runs of **$1308.5\text{ px}$** driven entirely by pixel inputs.
-2. **Absolute Suppression of Physical Violations:** While the unconstrained policy occasionally commands actions that violate engine speed limits or drive into walls under visual noise (violation rate $0.0053$), the Discrete CBF projection filters those commands at execution time, maintaining **zero physical violations ($0.0000$)** across all seeds.
-3. **Tracking Accuracy During Motion:** Across active gameplay frames, the 2-frame convolutional estimator tracks horizontal velocity with a mean MAE of $11.34$ to $22.80 \text{ subpx/frame}$ and vertical position with an MAE of $17.30 \text{ px}$, providing sufficiently stable kinematic features for the CBF layer.
-4. **Out-of-Distribution Perceptual Failure Mode:** When tested on unseen stages with distinct color palettes (e.g., Yoshi's Island 2, `0x29`), the CNN pixel estimator experiences perceptual distribution shift, hallucinating extreme horizontal velocities ($\hat v_x \gt 90 \text{ subpx/f}$). Consequently, the CBF safety barrier acts conservatively by penalizing forward acceleration and freezing the agent ($0.0\text{ px}$ progress). This proves that while SciML barriers guarantee physical safety under accurate state estimates, end-to-end vision requires multi-stage domain randomization to generalize across disparate visual themes.
+The historical filtered heuristic averaged 1,198.04 px at 500 frames. Both the proposal noise and the filter changed, so this difference cannot isolate the filter effect.
 
-Regenerate: `python -m src.evaluation.pixel_piml_closed_loop --state smw_yoshi_island_1_level.state`. Artifact: `results/pixel_piml_closed_loop_metrics.json`. Checkpoint: `results/checkpoints/pixel_estimator_retrain_level_pair_best.pt`.
+Current replication command `python -m src.evaluation.pixel_piml_closed_loop --output-dir runs/replication`. Historical data remain in `results/pixel_piml_closed_loop_metrics.json`.
 
 ---
 
@@ -35,11 +34,11 @@ Regenerate: `python -m src.evaluation.pixel_piml_closed_loop --state smw_yoshi_i
 
 In the initial 500-frame benchmark (Section 10.73.1), the visual encoder was trained solely on early level frames ($X \le 794\text{ px}$). Beyond $X \approx 1308\text{ px}$, unfamiliar background parallax and terrain geometry caused perceptual degradation.
 
-To achieve extended visual navigation, a comprehensive dataset ([`data/raw/smw_pixel_full_stage_t2a.npz`](file:///c:/Users/Acer/Downloads/mworld-experiment/data/raw/smw_pixel_full_stage_t2a.npz)) was assembled from 4,694 native $224 \times 256 \times 3$ RGB frames spanning the entire stage from $X = 16.0\text{ px}$ to $X = 5025.3\text{ px}$.
+To achieve extended visual navigation, a comprehensive dataset ([`data/raw/smw_pixel_full_stage_t2a.npz`](../../data/raw/smw_pixel_full_stage_t2a.npz)) was assembled from 4,694 native $224 \times 256 \times 3$ RGB frames spanning the entire stage from $X = 16.0\text{ px}$ to $X = 5025.3\text{ px}$.
 
 ##### Full-Stage Estimator Performance
 
-The 2-frame stacked CNN ([`PixelStateEstimator`](file:///c:/Users/Acer/Downloads/mworld-experiment/src/perception/pixel_encoder.py), `in_channels=6`) was retrained across the complete spatial domain for 25 epochs:
+The 2-frame stacked CNN ([`PixelStateEstimator`](../../src/perception/pixel_encoder.py), `in_channels=6`) was retrained across the complete spatial domain for 25 epochs:
 
 | Kinematic / Contact State | Validation Metric | Measured Value | Comparison vs Early-Stage Estimator |
 |---|---|:---:|---|
@@ -60,25 +59,23 @@ The 2-frame stacked CNN ([`PixelStateEstimator`](file:///c:/Users/Acer/Downloads
 
 The retrained full-stage estimator was evaluated in closed-loop pixel-to-action control under an expanded 1200-frame budget across multiple seeds ($n=3$, seeds 42, 43, 44):
 
-| Evaluated Control Arm | Input Sensing Modality | Safety Filter | Mean Forward Progress (px) | Max Progress Single Run (px) | Executed Violation Rate | Survival Rate (Deaths / Runs) |
+| Evaluated Control Arm | Input Sensing Modality | Safety Filter | Mean Forward Progress (px) | Max Progress Single Run (px) | Executed Violation Rate | Deaths / Runs |
 |---|---|---|:---:|:---:|:---:|:---:|
-| **Visual Random Baseline** | 2-Frame RGB Pixels | None | $368.06 \pm 28.20\text{ px}$ | $405.2\text{ px}$ | $0.0000$ | 0 / 3 (All died in pits) |
-| **Unconstrained Visual Policy** | 2-Frame RGB Pixels | None | **$2381.50 \pm 190.14\text{ px}$** | **$2639.3\text{ px}$** | $0.0046$ | **2 / 3 survived (66.7%)** |
+| **Random baseline** | No proposal input | None | $368.06 \pm 28.20\text{ px}$ | $405.2\text{ px}$ | $0.0000$ | 0 / 3 (All died in pits) |
+| **Fixed logits + noise** | No proposal input | None | **$2381.50 \pm 190.14\text{ px}$** | **$2639.3\text{ px}$** | $0.0046$ | **2 / 3 survived (66.7%)** |
 | **Physics-Informed Visual Policy (`Pixel-PIML`)** | 2-Frame RGB Pixels | **Discrete CBF** ($\beta = 0.25$) | **$1599.67 \pm 414.43\text{ px}$** | **$2185.8\text{ px}$** | $0.0267$ | 1 / 3 survived (33.3%) |
 
-Key insights from extended visual navigation:
+The historical maximum of 2,639.3 px came from the fixed proposal. It cannot demonstrate perception-driven navigation. The mean penalty increased to 0.0267 in the filtered heuristic. The original artifact records a modified working tree, so its exact source cannot be recovered from its revision alone.
 
-1. **Deep Autonomous Visual Penetration:** Armed with the full-stage encoder, the visual agent navigates autonomously across **$2639.3\text{ px}$** (surpassing over half the full level) purely from raw PPU video frames. This represents an increase of **$+1330.8\text{ px}$** over the previous visual barrier ($1308.5\text{ px}$).
-2. **CBF Conservatism at High Speeds:** The Discrete CBF filter safely steers the agent up to $X = 2185.8\text{ px}$ without dying across 1200 frames on seed 42. However, during high-velocity running sprints on uneven terrain, slight visual estimator latency occasionally causes the CBF filter to brake prematurely near ledges, leading to a stall or short jump. This demonstrates the classical safety-efficiency Pareto trade-off in vision-in-the-loop control systems.
+Current replication command `python -m src.evaluation.pixel_piml_closed_loop --full-stage --output-dir runs/replication`.
 
-Regenerate: `python -m src.evaluation.pixel_piml_closed_loop --state smw_yoshi_island_1_level.state --estimator results/checkpoints/pixel_estimator_full_stage_best.pt --max-frames 1200 --output-file pixel_piml_full_clearance_metrics.json`.
-Artifact: [`results/pixel_piml_full_clearance_metrics.json`](file:///c:/Users/Acer/Downloads/mworld-experiment/results/pixel_piml_full_clearance_metrics.json). Checkpoint: [`results/checkpoints/pixel_estimator_full_stage_best.pt`](file:///c:/Users/Acer/Downloads/mworld-experiment/results/checkpoints/pixel_estimator_full_stage_best.pt).
+Artifact: [`results/pixel_piml_full_clearance_metrics.json`](../../results/pixel_piml_full_clearance_metrics.json). Checkpoint: [`results/checkpoints/pixel_estimator_full_stage_best.pt`](../../results/checkpoints/pixel_estimator_full_stage_best.pt).
 
 ---
 
 #### 10.73.3 Amortized Neural Policy Integration (`neural_pixel_piml`)
 
-Section 10.73.2 utilized heuristic macro-action logits as the base proposal distribution before projection through `DiscreteCBFCategoricalFilter`. To evaluate end-to-end closed-loop neural control without heuristic base policies, `src/evaluation/pixel_piml_closed_loop.py` incorporates the amortized neural policy ([`DistilledActorPolicy`](file:///c:/Users/Acer/Downloads/mworld-experiment/src/models/distilled_policy.py), checkpoint `results/checkpoints/dagger_policy_best.pt` / `UnifiedActorCritic`).
+Section 10.73.2 utilized heuristic macro-action logits as the base proposal distribution before projection through `DiscreteCBFCategoricalFilter`. To evaluate end-to-end closed-loop neural control without heuristic base policies, `src/evaluation/pixel_piml_closed_loop.py` incorporates the amortized neural policy ([`DistilledActorPolicy`](../../src/training/distill_mpc_policy.py), checkpoint `results/checkpoints/dagger_policy_best.pt`).
 
 ##### Execution Mechanics and Visual Projection
 1. **Perceptual State Mapping:** At step $t$, the 2-frame RGB convolutional encoder estimates $\hat s_t = [\hat x_t, \hat y_t, \hat v_{x,t}, \hat v_{y,t}, \hat c_{\text{gnd}}, \hat c_{\text{ceil}}, \hat c_{\text{left}}, \hat c_{\text{right}}]^\top$.
@@ -87,18 +84,15 @@ Section 10.73.2 utilized heuristic macro-action logits as the base proposal dist
 
    $$\log P(a_i) = \sum_{j=1}^6 \left[ m_{ij} \log \sigma(z_j) + (1 - m_{ij}) \log (1 - \sigma(z_j)) \right]$$
 
-4. **Safety Filter Projection:** The macro-action log-probabilities are projected onto the kinematically safe set via `DiscreteCBFCategoricalFilter` ($\beta_{\text{cbf}} = 0.25$) conditioned on visual estimates $\hat s_t$.
+4. **Safety Filter Projection:** The macro-action log-probabilities are reweighted by a finite penalty via `DiscreteCBFCategoricalFilter` ($\beta_{\text{cbf}} = 0.25$) conditioned on visual estimates $\hat s_t$.
 
 ##### Comparative Closed-Loop Benchmark (2000 Frames Budget, Seeds 42, 43, 44)
 
 | Control Arm | Controller Architecture | Sensing Modality | Mean Progress (px) | Max Progress (px) | Horizontal Velocity MAE | Physics Violation Rate |
 |---|---|---|:---:|:---:|:---:|:---:|
-| **Random Baseline** | Uniform Stochastic | Pixels | $368.06 \pm 28.20\text{ px}$ | $405.19\text{ px}$ | $20.46\text{ subpx/f}$ | **$0.0000$** |
-| **Unconstrained Visual Policy** | Heuristic Proposals | Pixels | **$2737.56 \pm 780.87\text{ px}$** | **$3841.88\text{ px}$** | **$6.71\text{ subpx/f}$** | $0.0071$ |
+| **Random Baseline** | Uniform Stochastic | None | $368.06 \pm 28.20\text{ px}$ | $405.19\text{ px}$ | $20.46\text{ subpx/f}$ | **$0.0000$** |
+| **Fixed logits + noise** | Heuristic Proposals | None | **$2737.56 \pm 780.87\text{ px}$** | **$3841.88\text{ px}$** | **$6.71\text{ subpx/f}$** | $0.0071$ |
 | **Heuristic Pixel-PIML** | Heuristic + Discrete CBF | Pixels | $1599.71 \pm 414.49\text{ px}$ | $2185.75\text{ px}$ | $17.74\text{ subpx/f}$ | $0.0320$ |
 | **Neural Pixel-PIML (`DistilledActorPolicy`)** | Neural Actor + Discrete CBF | Pixels | **$1671.31 \pm 0.00\text{ px}$** | $1671.31\text{ px}$ | **$8.20\text{ subpx/f}$** | **$0.0040$** |
 
-Across all three seeds, the amortized neural policy (`neural_pixel_piml`) achieves deterministic navigation to **$1671.31\text{ px}$** with a low physical violation rate ($0.0040$) and an accurate velocity tracking MAE of $8.20\text{ subpx/frame}$. When combined with an extended 24-frame jump pulse on ground ascent, progress advances to **$2002.31\text{ px}$**, confirming that learned neural policies successfully operate in closed loop from raw PPU video frames.
-
-Regenerate: `python -m src.evaluation.pixel_piml_closed_loop --state smw_yoshi_island_1_level.state --estimator results/checkpoints/pixel_estimator_full_stage_best.pt --policy results/checkpoints/dagger_policy_best.pt --arms random,unconstrained,piml_cbf,neural_pixel_piml --max-frames 2000`.
-Artifacts: [`results/pixel_piml_closed_loop_metrics.json`](file:///c:/Users/Acer/Downloads/mworld-experiment/results/pixel_piml_closed_loop_metrics.json) and [`results/pixel_piml_full_clearance_metrics.json`](file:///c:/Users/Acer/Downloads/mworld-experiment/results/pixel_piml_full_clearance_metrics.json).
+The 2,000-frame table is a historical report without a matching archived JSON. The earlier 24-frame pulse claim is withdrawn pending a reproducible configuration. Re-run with `python -m src.evaluation.pixel_piml_closed_loop --full-stage --max-frames 2000 --output-dir runs/replication --output-file pixel_2000.json`.

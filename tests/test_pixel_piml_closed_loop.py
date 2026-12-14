@@ -288,3 +288,61 @@ def test_run_single_closed_loop_pixel_episode_error_and_death_paths() -> None:
     )
     assert pit_res["died"] is True
     assert pit_res["frames_run"] == 5
+
+
+def test_neural_identity_at_zero_beta_and_partial_macro():
+    import torch
+
+    from src.evaluation.pixel_piml_closed_loop import run_single_closed_loop_pixel_episode
+
+    estimator, normalizer, cbf, actor = _pixel_piml_fixtures()
+    cbf.beta = 0
+
+    def evaluate(arm):
+        return run_single_closed_loop_pixel_episode(
+            _FakePixelConsole(),
+            b"state",
+            estimator,
+            normalizer,
+            cbf,
+            torch.device("cpu"),
+            max_frames=11,
+            arm_name=arm,
+            neural_policy=actor,
+            noise_sd=16,
+        )
+
+    left = evaluate("neural_unconstrained")
+    right = evaluate("neural_pixel_piml")
+    assert left["actions_taken"] == right["actions_taken"]
+    assert right["frames_run"] == 11 and right["interventions"] == 0
+    assert sum(s[0] for s in right["strata"].values()) == 3
+
+
+def test_full_stage_protocol_preserves_user_overrides(monkeypatch):
+    from src.evaluation import pixel_piml_closed_loop as study
+
+    recorded = {}
+    monkeypatch.setattr(study, "run_pixel_piml_study", lambda **kwargs: recorded.update(kwargs))
+    monkeypatch.setattr("sys.argv", ["pixel", "--full-stage"])
+    study.main()
+    assert (
+        recorded["max_frames"] == 1200 and recorded["output_file"] == "pixel_replication_full.json"
+    )
+    assert {"neural_pixel_piml", "neural_unconstrained"} <= set(recorded["arms"])
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "pixel",
+            "--full-stage",
+            "--max-frames",
+            "2000",
+            "--arms",
+            "random",
+            "--estimator",
+            "test.pt",
+        ],
+    )
+    study.main()
+    assert recorded["max_frames"] == 2000 and recorded["arms"] == ["random"]
+    assert recorded["estimator_ckpt"] == "test.pt"

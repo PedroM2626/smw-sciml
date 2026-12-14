@@ -17,13 +17,11 @@ This module evaluates closed-loop end-to-end pixel perception paired with SciML 
   4. True console WRAM is read in parallel strictly as an unprivileged observer to score online
      visual tracking error (MAE, R^2), survival time, forward progress, and safety violation rates.
 
-Three comparative arms are evaluated on authentic hardware:
-  * Arm A: Visual Random Baseline
-  * Arm B: Unconstrained Visual Policy (CNN front-end without CBF projection)
-  * Arm C: Physics-Informed Visual Policy (CNN front-end with Discrete CBF projection)
+The legacy random and fixed-logit proposals do not use the encoder for action
+selection. The hold operator uses predictions in every arm. Only the paired
+neural arms isolate the effect of the barrier on a learned visual proposal.
 
-Run:  python -m src.evaluation.pixel_piml_closed_loop
-Run (full-stage): python -m src.evaluation.pixel_piml_closed_loop --output-file pixel_piml_full_clearance_metrics.json
+Run: python -m src.evaluation.pixel_piml_closed_loop --full-stage
 """
 
 from __future__ import annotations
@@ -46,9 +44,11 @@ from src.training.potential_reward_ga import ACTIONS, FRAME_SKIP
 from src.utils.logging import get_logger
 from src.utils.paths import (
     CORE_PATH,
+    REPO_ROOT,
     RESULTS_DIR,
     ROM_PATH,
     checkpoint_file,
+    portable_relpath,
     state_path,
 )
 from src.utils.provenance import write_metrics
@@ -74,11 +74,25 @@ def run_single_closed_loop_pixel_episode(
     cbf_filter: Optional[DiscreteCBFCategoricalFilter],
     device: torch.device,
     max_frames: int = 600,
-    arm_name: str = "visual_cbf",
+    arm_name: str = "piml_cbf",
     seed: int = 42,
     neural_policy: Optional[torch.nn.Module] = None,
+    noise_sd: float = 0.0,
 ) -> Dict[str, Any]:
     """Execute a single closed-loop episode where the controller sees only pixel frames."""
+    if max_frames < 1 or noise_sd < 0 or not np.isfinite(noise_sd):
+        raise ValueError("invalid frame budget or RGB noise scale")
+    interventions = 0
+    strata: Dict[str, List[float]] = {}
+    noise = np.random.default_rng(np.random.SeedSequence([seed, 73]))
+
+    def encode(frame: np.ndarray) -> torch.Tensor:
+        if noise_sd:
+            frame = np.clip(
+                frame.astype(float) + noise.normal(0, noise_sd, frame.shape), 0, 255
+            ).astype(np.uint8)
+        return preprocess_frame(frame).to(device)
+
     rng = np.random.default_rng(seed)
     emu.enable_frame_capture(True)
     start_state = emu.start_episode(initial_savestate)
@@ -88,7 +102,7 @@ def run_single_closed_loop_pixel_episode(
     f0 = emu.get_frame()
     if f0 is None:
         raise RuntimeError("Emulator did not provide initial RGB frame.")
-    f0_t = preprocess_frame(f0).to(device)
+    f0_t = encode(f0)
     f_prev_t = f0_t
 
     frames_run = 0
@@ -122,7 +136,7 @@ def run_single_closed_loop_pixel_episode(
         curr_frame = emu.get_frame()
         if curr_frame is None:
             curr_frame = f0
-        curr_f_t = preprocess_frame(curr_frame).to(device)
+        curr_f_t = f_prev_t if not frames_run else encode(curr_frame)
 
         # 2-frame stacked input [1, 6, H, W]
         pair_input = torch.cat([f_prev_t, curr_f_t], dim=1)
@@ -145,6 +159,7 @@ def run_single_closed_loop_pixel_episode(
         pred_vx_log.append(float(pred_np[2]))
         pred_vy_log.append(float(pred_np[3]))
 
+        proposal = None
         # Action selection
         if arm_name == "random":
             action = int(rng.integers(0, len(ACTIONS)))
@@ -158,25 +173,10 @@ def run_single_closed_loop_pixel_episode(
                 rng.normal(0, 0.2, size=(1, 8))
             ).to(device)
             # Filter logits using the visually estimated state pred_8d
+            proposal = int(noisy_logits.argmax().item())
             dist = cbf_filter(noisy_logits, pred_8d)
             action = int(torch.argmax(dist.probs, dim=-1).item())
-        elif arm_name == "neural_pixel_piml":
-            assert neural_policy is not None and cbf_filter is not None
-            s_12d = torch.zeros((1, 12), dtype=torch.float32, device=device)
-            s_12d[0, :8] = pred_8d[0]
-            s_12d[0, 8] = 999.0
-            with torch.no_grad():
-                btn_logits = neural_policy(s_12d)
-                btn_probs = torch.sigmoid(btn_logits).clamp(1e-4, 1.0 - 1e-4)
-                log_p = torch.log(btn_probs)
-                log_not_p = torch.log(1.0 - btn_probs)
-                macro_logits = torch.matmul(cbf_filter.action_table, log_p.t()) + torch.matmul(
-                    1.0 - cbf_filter.action_table, log_not_p.t()
-                )
-                macro_logits = macro_logits.t()
-                dist = cbf_filter(macro_logits, pred_8d)
-                action = int(torch.argmax(dist.probs, dim=-1).item())
-        elif arm_name == "neural_unconstrained":
+        elif arm_name in ("neural_pixel_piml", "neural_unconstrained"):
             assert neural_policy is not None
             s_12d = torch.zeros((1, 12), dtype=torch.float32, device=device)
             s_12d[0, :8] = pred_8d[0]
@@ -196,6 +196,10 @@ def run_single_closed_loop_pixel_episode(
                 )
                 macro_logits = macro_logits.t()
                 action = int(torch.argmax(macro_logits, dim=-1).item())
+                if arm_name == "neural_pixel_piml":
+                    assert cbf_filter is not None
+                    proposal = action
+                    action = int(cbf_filter(macro_logits, pred_8d).probs.argmax().item())
         else:
             raise ValueError(f"Unknown arm: {arm_name}")
 
@@ -224,12 +228,21 @@ def run_single_closed_loop_pixel_episode(
         else:
             viol = 0.0
 
+        changed = int(proposal is not None and proposal != action)
+        interventions += changed
+        speed = "fast" if abs(truth["vx"]) >= 32 else "slow"
+        contact = "blocked" if truth["c_left"] or truth["c_right"] or truth["c_ceiling"] else "free"
+        group = strata.setdefault(f"{speed}_{contact}", [0.0, 0.0, 0.0, 0.0])
+        group[0] += 1
+        group[1] += changed
+        group[2] += viol
+        group[3] += abs(truth["vx"] - float(pred_np[2]))
         violations_log.append(viol)
         actions_taken.append(action)
         macro_steps += 1
 
         btn_raw = dict(ACTIONS[action])
-        for _ in range(FRAME_SKIP):
+        for _ in range(min(FRAME_SKIP, max_frames - frames_run)):
             btn = hold.buttons(btn_raw)
             emu.set_input(btn)
             emu.step_frame()
@@ -288,20 +301,45 @@ def run_single_closed_loop_pixel_episode(
             "vy": max(-1.0, r2_vy),
         },
         "actions_taken": actions_taken,
+        "interventions": interventions,
+        "strata": strata,
+        "positive_violation_fraction": float(np.mean(np.array(violations_log) > 0)),
+        "vx_error_violation_correlation": float(np.corrcoef(err_vx, violations_log)[0, 1])
+        if np.std(err_vx) > 1e-9 and np.std(violations_log) > 1e-9
+        else None,
     }
 
 
 def run_pixel_piml_study(
-    state_file: str = "smw_map_node_68_135_t29.state",
+    state_file: str = "smw_yoshi_island_1_level.state",
     estimator_ckpt: str = checkpoint_file("pixel_estimator_retrain_level_pair_best.pt"),
     policy_ckpt: str = checkpoint_file("dagger_policy_best.pt"),
     seeds: Sequence[int] = (42, 43, 44),
     max_frames: int = 500,
-    arms: Sequence[str] = ("random", "unconstrained", "piml_cbf", "neural_pixel_piml"),
+    arms: Sequence[str] = (
+        "random",
+        "unconstrained",
+        "piml_cbf",
+        "neural_unconstrained",
+        "neural_pixel_piml",
+    ),
     output_dir: str = RESULTS_DIR,
     output_file: Optional[str] = None,
+    beta: float = 0.25,
+    noise_sd: float = 0.0,
 ) -> Dict[str, Any]:
-    """Execute comparative 3-arm pixel-to-action study across multiple seeds on real hardware."""
+    """Run a paired pixel study without overwriting the historical tables."""
+    if (
+        not arms
+        or not seeds
+        or len(set(seeds)) != len(seeds)
+        or len(set(arms)) != len(arms)
+        or beta < 0
+        or not np.isfinite(beta)
+    ):
+        raise ValueError("expected distinct arms, distinct seeds and finite nonnegative beta")
+    if any("neural" in arm for arm in arms) and not os.path.isfile(policy_ckpt):
+        raise FileNotFoundError(policy_ckpt)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     logger.info("Loading 2-frame CNN pixel estimator from %s on %s...", estimator_ckpt, device)
 
@@ -327,42 +365,47 @@ def run_pixel_piml_study(
         logger.info("Loaded trained neural policy from %s on %s", policy_ckpt, device)
 
     action_table_t = torch.as_tensor(ACTIONS_BUTTON_MATRIX, dtype=torch.float32, device=device)
-    cbf_filter = DiscreteCBFCategoricalFilter(action_table=action_table_t, beta=0.25).to(device)
+    cbf_filter = DiscreteCBFCategoricalFilter(action_table=action_table_t, beta=beta).to(device)
 
     emu = SnesLibretroEmulator(CORE_PATH)
-    emu.load_rom(ROM_PATH)
-    st_path = state_path(state_file)
-    with open(st_path, "rb") as f:
-        initial_savestate = f.read()
+    try:
+        emu.load_rom(ROM_PATH)
+        st_path = state_path(state_file)
+        with open(st_path, "rb") as f:
+            initial_savestate = f.read()
 
-    results_by_arm: Dict[str, List[Dict[str, Any]]] = {arm: [] for arm in arms}
+        results_by_arm: Dict[str, List[Dict[str, Any]]] = {arm: [] for arm in arms}
 
-    for arm in arms:
-        logger.info("Evaluating arm: %s across %d seeds...", arm, len(seeds))
-        for s in seeds:
-            rep = run_single_closed_loop_pixel_episode(
-                emu=emu,
-                initial_savestate=initial_savestate,
-                estimator=estimator,
-                normalizer=normalizer,
-                cbf_filter=cbf_filter,
-                device=device,
-                max_frames=max_frames,
-                arm_name=arm,
-                seed=s,
-                neural_policy=neural_policy,
-            )
-            results_by_arm[arm].append(rep)
-            logger.info(
-                "  [%s | seed %d] progress=%.1f px, frames=%d, died=%s, viol=%.4f, MAE vx=%.2f",
-                arm,
-                s,
-                rep["max_progress_px"],
-                rep["frames_run"],
-                rep["died"],
-                rep["mean_executed_physics_violation"],
-                rep["visual_tracking_mae"]["vx_subpx"],
-            )
+        for arm in arms:
+            logger.info("Evaluating arm: %s across %d seeds...", arm, len(seeds))
+            for s in seeds:
+                rep = run_single_closed_loop_pixel_episode(
+                    emu=emu,
+                    initial_savestate=initial_savestate,
+                    estimator=estimator,
+                    normalizer=normalizer,
+                    cbf_filter=cbf_filter,
+                    device=device,
+                    max_frames=max_frames,
+                    arm_name=arm,
+                    seed=s,
+                    neural_policy=neural_policy,
+                    noise_sd=noise_sd,
+                )
+                results_by_arm[arm].append(rep)
+                logger.info(
+                    "  [%s | seed %d] progress=%.1f px, frames=%d, died=%s, viol=%.4f, MAE vx=%.2f",
+                    arm,
+                    s,
+                    rep["max_progress_px"],
+                    rep["frames_run"],
+                    rep["died"],
+                    rep["mean_executed_physics_violation"],
+                    rep["visual_tracking_mae"]["vx_subpx"],
+                )
+
+    finally:
+        emu.close()
 
     # Aggregate statistics
     summary: Dict[str, Any] = {}
@@ -383,7 +426,7 @@ def run_pixel_piml_study(
             "mean_vx_r2": float(np.mean(r2_vxs)),
         }
 
-    out_filename = output_file if output_file is not None else "pixel_piml_closed_loop_metrics.json"
+    out_filename = output_file if output_file is not None else "pixel_replication.json"
     out_file = os.path.join(output_dir, out_filename)
     full_artifact = {
         "study": (
@@ -392,12 +435,16 @@ def run_pixel_piml_study(
         ),
         "protocol": {
             "state_file": state_file,
-            "estimator_checkpoint": estimator_ckpt,
-            "policy_checkpoint": policy_ckpt if neural_policy is not None else None,
+            "estimator_checkpoint": portable_relpath(estimator_ckpt, REPO_ROOT),
+            "policy_checkpoint": portable_relpath(policy_ckpt, REPO_ROOT)
+            if neural_policy is not None
+            else None,
             "seeds": list(seeds),
             "arms": list(arms),
             "max_frames_per_run": int(max_frames),
-            "cbf_beta": 0.25,
+            "cbf_beta": beta,
+            "rgb_noise_sd": noise_sd,
+            "strata_fields": ["steps", "interventions", "violation_sum", "absolute_vx_error_sum"],
             "in_channels": 6,
         },
         "arms_summary": summary,
@@ -416,14 +463,16 @@ def run_pixel_piml_study(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Closed-loop Pixel PIML study.")
-    parser.add_argument("--state", default="smw_map_node_68_135_t29.state")
-    parser.add_argument(
-        "--estimator", default=checkpoint_file("pixel_estimator_retrain_level_pair_best.pt")
-    )
+    parser.add_argument("--state", default="smw_yoshi_island_1_level.state")
+    parser.add_argument("--estimator", default=None)
     parser.add_argument("--policy", default=checkpoint_file("dagger_policy_best.pt"))
-    parser.add_argument("--arms", default="random,unconstrained,piml_cbf,neural_pixel_piml")
+    parser.add_argument(
+        "--arms", default="random,unconstrained,piml_cbf,neural_unconstrained,neural_pixel_piml"
+    )
     parser.add_argument("--seeds", default="42,43,44")
-    parser.add_argument("--max-frames", type=int, default=500)
+    parser.add_argument("--max-frames", type=int)
+    parser.add_argument("--beta", type=float, default=0.25)
+    parser.add_argument("--noise-sd", type=float, default=0.0)
     parser.add_argument(
         "--full-stage", action="store_true", help="Run full-stage clearance benchmark"
     )
@@ -432,22 +481,20 @@ def main() -> int:
     args = parser.parse_args()
 
     seeds = [int(s.strip()) for s in args.seeds.split(",")]
-    state_file = args.state
-    estimator_ckpt = args.estimator
-    max_frames = args.max_frames
+    estimator_ckpt = args.estimator or checkpoint_file(
+        "pixel_estimator_full_stage_best.pt"
+        if args.full_stage
+        else "pixel_estimator_retrain_level_pair_best.pt"
+    )
+    max_frames = (
+        args.max_frames if args.max_frames is not None else (1200 if args.full_stage else 500)
+    )
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
-    output_file = args.output_file
-
-    if args.full_stage:
-        state_file = "smw_yoshi_island_1_level.state"
-        estimator_ckpt = checkpoint_file("pixel_estimator_full_stage_best.pt")
-        max_frames = 6000
-        arms = ["neural_pixel_piml"]
-        if output_file is None:
-            output_file = "pixel_piml_full_clearance_metrics.json"
-
+    output_file = args.output_file or (
+        "pixel_replication_full.json" if args.full_stage else "pixel_replication.json"
+    )
     run_pixel_piml_study(
-        state_file=state_file,
+        state_file=args.state,
         estimator_ckpt=estimator_ckpt,
         policy_ckpt=args.policy,
         seeds=seeds,
@@ -455,6 +502,8 @@ def main() -> int:
         arms=arms,
         output_dir=args.output_dir,
         output_file=output_file,
+        beta=args.beta,
+        noise_sd=args.noise_sd,
     )
     return 0
 

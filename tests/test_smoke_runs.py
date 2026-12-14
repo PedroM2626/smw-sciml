@@ -10,6 +10,7 @@ Two isolation rules keep a smoke run from damaging the published record:
 and the executable tests below write into a pytest temporary directory.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -29,6 +30,23 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SMOKE_ARTIFACTS = {
     "src.models.pinn_ensemble": "pinn_ensemble_metrics.json",
     "src.training.train_unified_ppo": "unified_ppo_metrics.json",
+}
+
+
+EXTENDED_ARTIFACTS = {
+    "src.training.train_set_multi_entity": "set_multi_entity_metrics.json",
+    **{
+        f"src.evaluation.{name}_benchmark": f"{artifact}_metrics.json"
+        for name, artifact in (
+            ("multiseed", "multiseed_benchmark"),
+            ("sample_efficiency", "sample_efficiency"),
+            ("operator", "operator_benchmark"),
+            ("deeponet", "deeponet_benchmark"),
+            ("symbolic_inverse", "symbolic_inverse"),
+            ("symbolic_tilemap_residual", "symbolic_tilemap_residual"),
+            ("symbolic_engine_ablation", "symbolic_engine_ablation"),
+        )
+    },
 }
 
 
@@ -84,6 +102,8 @@ def test_smoke_config_sets_a_real_parameter(module: str, config: str) -> None:
 def test_smoke_runs_execute_and_record_provenance(module: str, config: str, tmp_path) -> None:
     """Execute the smoke pipelines that are fast enough to run on every commit."""
     artifact = SMOKE_ARTIFACTS.get(module)
+    if artifact is None and os.environ.get("SMW_EXTENDED_SMOKE") == "1":
+        artifact = EXTENDED_ARTIFACTS[module]
     if artifact is None:
         pytest.skip(f"{module} is exercised by `make smoke-all`, not per-commit")
     proc = _run_python("-m", module, "--config", config, "--output-dir", str(tmp_path))

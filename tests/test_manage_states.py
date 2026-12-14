@@ -79,3 +79,34 @@ def test_verify_command_with_emulator() -> None:
     args = argparse.Namespace()
     ret = cmd_verify(args)
     assert ret == 0
+
+
+def test_corruption_and_missing_rom_are_detected(tmp_path, monkeypatch):
+    import scripts.manage_states as ms
+
+    monkeypatch.setattr(ms, "RAW_DIR", tmp_path)
+    assert cmd_unpack(argparse.Namespace(bundle="assets/smw_states.tar.gz")) == 0
+    monkeypatch.setattr(ms, "require_rom", lambda: tmp_path / "missing")
+    assert cmd_check(argparse.Namespace(require_rom=True)) == 1
+    assert cmd_check(argparse.Namespace()) == 0
+    (tmp_path / next(iter(SAVESTATE_CATALOG))).write_bytes(b"broken")
+    assert cmd_check(argparse.Namespace()) == 1
+
+
+def test_invalid_bundle_cannot_overwrite_a_good_state(tmp_path, monkeypatch):
+    import io
+
+    import scripts.manage_states as ms
+
+    monkeypatch.setattr(ms, "RAW_DIR", tmp_path)
+    first = next(iter(SAVESTATE_CATALOG))
+    (tmp_path / first).write_bytes(b"original")
+    bad = tmp_path / "bad.tar.gz"
+    with tarfile.open("assets/smw_states.tar.gz") as src, tarfile.open(bad, "w:gz") as dst:
+        for item in src:
+            data = src.extractfile(item).read()
+            if item.name == list(SAVESTATE_CATALOG)[-1]:
+                data = b"x" + data[1:]
+            dst.addfile(item, io.BytesIO(data))
+    assert cmd_unpack(argparse.Namespace(bundle=bad)) == 1
+    assert (tmp_path / first).read_bytes() == b"original"

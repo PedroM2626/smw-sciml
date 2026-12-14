@@ -7,7 +7,6 @@ signed-rank tests, paired effect sizes (Cohen's dz), and multi-start rollout
 statistics for adequate power of paired comparisons.
 """
 
-import json
 import os
 import time
 from functools import partial
@@ -40,6 +39,7 @@ from src.utils.paths import (
     DATASET_GAMEPLAY,
     RESULTS_DIR,
 )
+from src.utils.provenance import write_metrics
 from src.utils.seed import set_global_seed
 
 logger = get_logger(__name__)
@@ -279,9 +279,12 @@ def run_multiseed_benchmark(
     }
 
     out_file = os.path.join(output_dir, "multiseed_benchmark_metrics.json")
-    with open(out_file, "w", encoding="utf-8") as f:
-        json.dump(output_payload, f, indent=4)
-
+    write_metrics(
+        out_file,
+        output_payload,
+        seed=seeds[0],
+        command="python -m src.evaluation.multiseed_benchmark",
+    )
     logger.info(f"\nMulti-seed metrics successfully saved to: {out_file}")
 
     # Print summary table

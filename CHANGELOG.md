@@ -9,6 +9,15 @@ numbers* - those are reported here and in README Section 12, never applied silen
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-14
+
+- Correct the interpretation of the fixed-logit baseline in §10.73. The 2,639.3 px
+  maximum cannot be attributed to the visual encoder. Preserve the historical JSON.
+- Pair the two neural policies and record filter interventions and image noise.
+- Validate all state digests before installation, repair the figure in §10.46 and
+  fix local-only links. Record arguments and package versions on new runs.
+- Run the ten reduced pipelines weekly. Refresh the isolated Windows lock.
+
 ## [0.3.0] - 2026-12-06
 
 Full-campaign stage clearance (`0x29`, `0x27`, and the aquatic regime `0x26`), aquatic fluid

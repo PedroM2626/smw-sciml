@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "smw-pinn"
-version = "0.3.0"
+version = "0.3.1"
 description = "Physics-Informed Neural Networks vs Statistical Models in Super Mario World"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -37,7 +37,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "pytest>=7.0.0",
-  "pytest-cov>=5.0.0",
+  "pytest-cov>=7.0.0",
   "ruff>=0.16.0,<0.18",
   "mypy>=2.3.1,<2.5",
   "pyyaml>=6.0",
@@ -53,7 +53,7 @@ symbolic = [
 ]
 all = [
   "pytest>=7.0.0",
-  "pytest-cov>=5.0.0",
+  "pytest-cov>=7.0.0",
   "ruff>=0.16.0,<0.18",
   "mypy>=2.3.1,<2.5",
   "wandb>=0.17.0",

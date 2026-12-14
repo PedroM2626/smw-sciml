@@ -7,7 +7,6 @@ inactive rows are zero-padding, not physics.
 """
 
 import argparse
-import json
 import os
 
 import numpy as np
@@ -23,6 +22,7 @@ from src.utils.paths import (
     DATASET_SET_MULTI_ENTITY,
     RESULTS_DIR,
 )
+from src.utils.provenance import write_metrics
 from src.utils.seed import set_global_seed
 
 logger = get_logger(__name__)
@@ -107,10 +107,12 @@ def run_training(
                 break
 
     metrics = {"best_val_loss": best, "max_entities": k}
-    with open(
-        os.path.join(output_dir, "set_multi_entity_metrics.json"), "w", encoding="utf-8"
-    ) as f:
-        json.dump(metrics, f, indent=2)
+    write_metrics(
+        os.path.join(output_dir, "set_multi_entity_metrics.json"),
+        metrics,
+        seed=seed,
+        command="python -m src.training.train_set_multi_entity",
+    )
     logger.info(f"Saved {ckpt} (val {best:.4f})")
     return metrics
 

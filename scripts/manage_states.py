@@ -184,12 +184,26 @@ def cmd_check(args: argparse.Namespace) -> int:
     print("Super Mario World - Savestate & Asset Health Check")
     print("=" * 80)
 
+    try:
+        with tarfile.open(REPO_ROOT / "assets/smw_states.tar.gz", "r:gz") as bundle:
+            stream = bundle.extractfile("manifest.json")
+            if stream is None:
+                raise ValueError("missing manifest")
+            entries = json.load(stream)["states"]
+            if set(entries) != set(SAVESTATE_CATALOG):
+                raise ValueError("unexpected catalog")
+            hashes = {name: item["sha256"] for name, item in entries.items()}
+    except (OSError, tarfile.TarError, ValueError, KeyError, TypeError) as exc:
+        print(f"[FAIL] Cannot validate reference catalog: {exc}")
+        return 1
+    rom_ok = False
     # 1. ROM Check
     try:
         rom_path = Path(require_rom())
         h_sha1 = sha1_file(rom_path).upper()
         size_mb = rom_path.stat().st_size / (1024 * 1024)
         if h_sha1 == EXPECTED_ROM_SHA1:
+            rom_ok = True
             print(f"[PASS] ROM found: {rom_path.name} ({size_mb:.2f} MB)")
             print(f"       SHA-1: {h_sha1} (matches official Super Mario World USA)")
         else:
@@ -201,7 +215,7 @@ def cmd_check(args: argparse.Namespace) -> int:
 
     # 2. Savestates Check
     print(f"\n--- Checking {len(SAVESTATE_CATALOG)} Canonical Savestates in {RAW_DIR} ---")
-    all_req_pass = True
+    all_req_pass = rom_ok or not getattr(args, "require_rom", False)
     missing_count = 0
     for filename, spec in SAVESTATE_CATALOG.items():
         state_file = RAW_DIR / filename
@@ -211,6 +225,10 @@ def cmd_check(args: argparse.Namespace) -> int:
             missing_count += 1
         else:
             h = sha256_file(state_file)
+            if h != hashes[filename]:
+                print(f"[FAIL] {filename}: SHA-256 mismatch")
+                all_req_pass = False
+                continue
             size_kb = state_file.stat().st_size / 1024
             print(
                 f"[PASS]    {filename:<44} ({size_kb:6.1f} KB) | SHA-256: {h[:16]}... | {spec['stage_name']}"
@@ -222,7 +240,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         return 0
     else:
         print(
-            f"Summary: {missing_count} savestates missing. Run 'python scripts/manage_states.py unpack' or 'git lfs pull'."
+            f"Validation failed ({missing_count} absent). Run 'python scripts/manage_states.py unpack' or 'git lfs pull'."
         )
         return 1
 
@@ -383,25 +401,36 @@ def cmd_unpack(args: argparse.Namespace) -> int:
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     print(f"Extracting bundle {bundle_path} to {RAW_DIR}...")
-    with tarfile.open(bundle_path, "r:gz") as tar:
-        try:
-            m_f = tar.extractfile("manifest.json")
-            if m_f is None:
-                raise ValueError("manifest.json not found in archive")
-            manifest = json.loads(m_f.read().decode("utf-8"))
-        except Exception as e:
-            print(f"[ERROR] Invalid or missing manifest.json in bundle: {e}")
-            return 1
+    from tempfile import TemporaryDirectory
 
-        for name, info in manifest["states"].items():
-            print(f"  Extracting {name}...")
-            tar.extract(name, path=str(RAW_DIR))
-            target_path = RAW_DIR / name
-            h = sha256_file(target_path)
-            if h != info["sha256"]:
-                print(f"[FAIL] Checksum mismatch for {name}: expected {info['sha256']}, got {h}")
-                return 1
-            print(f"  [PASS] Verified SHA-256: {h[:16]}...")
+    try:
+        with TemporaryDirectory(dir=RAW_DIR) as tmp, tarfile.open(bundle_path, "r:gz") as tar:
+            expected = set(SAVESTATE_CATALOG) | {"manifest.json"}
+            if len(tar.getmembers()) != len(expected) or set(tar.getnames()) != expected:
+                raise ValueError("archive must contain the complete canonical catalog")
+
+            def read_member(name: str) -> bytes:
+                member = tar.getmember(name)
+                if not member.isfile() or member.size > 4 * 1024 * 1024:
+                    raise ValueError(f"Invalid state or manifest {name}")
+                stream = tar.extractfile(member)
+                if stream is None:
+                    raise ValueError(name)
+                return stream.read()
+
+            manifest = json.loads(read_member("manifest.json"))
+            if set(manifest["states"]) != set(SAVESTATE_CATALOG):
+                raise ValueError("incomplete manifest")
+            for name in SAVESTATE_CATALOG:
+                data = read_member(name)
+                if hashlib.sha256(data).hexdigest() != manifest["states"][name]["sha256"]:
+                    raise ValueError(f"Checksum mismatch for {name}")
+                (Path(tmp) / name).write_bytes(data)
+            for name in SAVESTATE_CATALOG:
+                (Path(tmp) / name).replace(RAW_DIR / name)
+    except (OSError, tarfile.TarError, ValueError, KeyError, TypeError) as exc:
+        print(f"[FAIL] Cannot unpack bundle: {exc}")
+        return 1
 
     print(
         f"[SUCCESS] All {len(manifest['states'])} savestates unpacked and cryptographically verified in {RAW_DIR}."
@@ -413,7 +442,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Super Mario World Savestate & Asset Manager")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    subparsers.add_parser("check", help="Check ROM and savestate files")
+    check = subparsers.add_parser("check", help="Check ROM and savestate files")
+    check.add_argument(
+        "--require-rom", action="store_true", help="Fail on missing or mismatched ROM"
+    )
     subparsers.add_parser(
         "verify", help="Verify savestate RAM/WRAM coordinates via Snes9x emulator"
     )

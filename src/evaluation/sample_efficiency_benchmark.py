@@ -5,7 +5,6 @@ Measures the empirical impact of known physics across training sample sizes
 ranging from extremely scarce (200 transitions) to abundant (5000+ transitions).
 """
 
-import json
 import os
 from typing import Dict, List
 
@@ -37,6 +36,7 @@ from src.utils.paths import (
     DATASET_GAMEPLAY,
     RESULTS_DIR,
 )
+from src.utils.provenance import write_metrics
 from src.utils.seed import set_global_seed
 
 logger = get_logger(__name__)
@@ -216,25 +216,22 @@ def run_sample_efficiency_study(
     plt.close()
 
     # Save summary metrics
-    with open(
-        os.path.join(output_dir, "sample_efficiency_metrics.json"), "w", encoding="utf-8"
-    ) as f:
-        json.dump(
-            {
-                "sample_sizes": sample_sizes,
-                "config": {
-                    "dataset_path": dataset_path,
-                    "epochs_per_run": epochs_per_run,
-                    "seed": seed,
-                    "rollout_horizon": H,
-                    "num_rollout_starts": num_rollout_starts,
-                },
-                "results": efficiency_results,
+    write_metrics(
+        os.path.join(output_dir, "sample_efficiency_metrics.json"),
+        {
+            "sample_sizes": sample_sizes,
+            "config": {
+                "dataset_path": dataset_path,
+                "epochs_per_run": epochs_per_run,
+                "seed": seed,
+                "rollout_horizon": H,
+                "num_rollout_starts": num_rollout_starts,
             },
-            f,
-            indent=4,
-        )
-
+            "results": efficiency_results,
+        },
+        seed=seed,
+        command="python -m src.evaluation.sample_efficiency_benchmark",
+    )
     logger.info("\nSample efficiency study completed successfully!")
     return efficiency_results
 

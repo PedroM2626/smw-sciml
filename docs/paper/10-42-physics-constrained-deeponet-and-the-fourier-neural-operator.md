@@ -6,7 +6,7 @@ Section 10.41 closed with two open branches: (a) a **physics-constrained neural 
 
 **Formulation A - Physics-Constrained DeepONet (`PhysicsConstrainedDeepONetDynamics`, 52,742 parameters).** The operator no longer predicts the next state directly; it predicts the same *residual space* the Hard Residual PINN learns - velocity increments and contact flags - through a basis expansion over the residual-output query grid:
 
-$$[\delta v_x,\; \delta v_y,\; \hat c_{\text{aux}}](../../q) = \langle b([s_t, a_t]),\; \tau(y_q) \rangle + b_0[q],\qquad q \in \{0, \dots, 5\}$$
+$$[\delta v_x,\; \delta v_y,\; \hat c_{\text{aux}}](q) = \langle b([s_t, a_t]),\; \tau(y_q) \rangle + b_0[q],\qquad q \in \{0, \dots, 5\}$$
 
 and the engine's discrete integration is applied analytically in the computation graph, exactly as
 in Section 5.4, one rule per channel:

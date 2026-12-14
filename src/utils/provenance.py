@@ -12,6 +12,7 @@ in README section 12. New artifacts written through :func:`write_metrics` embed 
 from __future__ import annotations
 
 import datetime
+import importlib.metadata
 import json
 import math
 import os
@@ -97,6 +98,21 @@ def build_provenance(
         "git_dirty": git_dirty(),
         **environment_info(),
     }
+    meta["packages"] = {}
+    for name in ("scipy", "scikit-learn", "gplearn", "torchvision", "pillow", "matplotlib"):
+        try:
+            meta["packages"][name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            continue
+    # Only record the arguments of the actual research entry point, never a host process.
+    spec = getattr(sys.modules.get("__main__"), "__spec__", None)
+    if spec and spec.name.startswith("src."):
+        meta["argv"] = [
+            "python",
+            "-m",
+            spec.name,
+            *[a.replace(str(REPO_ROOT) + os.sep, "").replace(os.sep, "/") for a in sys.argv[1:]],
+        ]
     if seed is not None:
         meta["seed"] = int(seed)
     if command:

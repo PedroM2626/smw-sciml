@@ -441,12 +441,11 @@ def _render_figure(probes: Dict[str, Any], path: str) -> str:
     imposed = [float(bool(probes[k]["bound_imposed_by_construction"])) for k in labels]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 4.6))
     x = np.arange(len(labels))
-    ax1.bar(x, raw, width=0.38, x=x - 0.19, color="#b0b0b0", label="10.43 rule: any crossing")
+    ax1.bar(x - 0.19, raw, width=0.38, color="#b0b0b0", label="10.43 rule: any crossing")
     ax1.bar(
-        x,
+        x + 0.19,
         found,
         width=0.38,
-        x=x + 0.19,
         color=["#ff7f0e" if i else "#1f77b4" for i in imposed],
         label="classified ceiling",
     )
