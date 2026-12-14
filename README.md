@@ -205,7 +205,7 @@ are published with MathJax on the [documentation site](https://pedrom2626.github
 
 ## Research replication
 
-[Read the manuscript](docs/manuscript.md) or [inspect the paired training results](docs/paper/10-77-paired-ppo-and-component-ablations.md). The controlled speed experiment held out entire episodes. Above 24 subpixels per frame, the invariant predictor averaged 1.22 absolute horizontal velocity error and the MLP 25.84. A separate 147-episode visual evaluation found zero changes across 753 clean first-stage neural decisions at the default penalty. Across 600 training runs, full PPO and the version without the four physics terms each finished 40 of 60 trials after supervised polishing. The two demonstration-free arms finished 0 of 120 trials. These results distinguish prediction from intervention and stage completion.
+[Read the manuscript](docs/manuscript.md) · [Download the PDF](docs/smw-sciml-manuscript.pdf) · [Inspect the paired training results](docs/paper/10-77-paired-ppo-and-component-ablations.md). The controlled speed experiment held out entire episodes. Above 24 subpixels per frame, the invariant predictor averaged 1.22 absolute horizontal velocity error and the MLP 25.84. A separate 147-episode visual evaluation found zero changes across 753 clean first-stage neural decisions at the default penalty. Across 600 training runs, full PPO and the version without the four physics terms each finished 40 of 60 trials after supervised polishing. The two demonstration-free arms finished 0 of 120 trials. These results distinguish prediction from intervention and stage completion.
 
 ![Prediction errors at unseen speeds and in two environments](results/figures/transfer_comparison.png)
 
@@ -222,7 +222,7 @@ pip install -r requirements.txt --extra-index-url https://download.pytorch.org/w
 pip install -e ".[dev]"
 python scripts/manage_states.py check --require-rom   # verify ROM & 15 savestates
 python scripts/manage_states.py verify  # verify live RAM states via emulator
-make test                # or: smw-pinn test-cov (1,138+ unit & regression tests)
+make test                # or: smw-pinn test-cov (full suite of 1,249 tests with extended smoke and emulator enabled)
 make reproduce           # the CPU benchmark of Section 8 in minutes
 ```
 

@@ -24,7 +24,7 @@ The raw PPO grid began at revision `c441dd3`. Its training metadata is nested un
 
 The studies write to separate folders under `runs/`. Training the invariant model writes a new checkpoint under `runs/invariant/checkpoints`. The evaluation commands use the shipped checkpoint by default. Compare the two hashes before substituting a local fit. The last command renders the published table and figure from the archived JSON under `results/`. The grid resumes completed cells in `runs/paired`. For an independent run, pass the same new `--directory` to both paired commands.
 
-For full hardware coverage, set `SMW_EXTENDED_SMOKE=1` and `SMW_REQUIRE_EMULATOR=1` before `python -m src.cli test-cov`. A weekly Linux job runs the ten reduced pipelines and emulator-free integration tests. Hardware checks remain manual on the private runner. The standard CI floor remains applicable to hosts without the core or ROM.
+The complete Windows run for version 0.5.0 passed all **1,249 tests** with **71.87% coverage**. For full hardware coverage, set `SMW_EXTENDED_SMOKE=1` and `SMW_REQUIRE_EMULATOR=1` before `python -m src.cli test-cov`. A weekly Linux job runs the ten reduced pipelines and emulator-free integration tests. Hardware checks remain manual on the private runner. The standard CI floor remains applicable to hosts without the core or ROM.
 
 ### 11.1 Consolidated Repository Structure
 ```
@@ -233,7 +233,7 @@ smw-pinn/
 │       ├── render_comparison_animation.py # Synchronized trajectory animation generator
 │       ├── pixel_piml_closed_loop.py        # End-to-end pixel perception with PIML closed-loop safety filter (§10.73)
 │       └── piml_sciml_ablation.py           # Four-arm PIML-PPO ablation: SciML terms vs demonstration anchor (§10.75)
-├── tests/ (1,138+ tests: unit + regression + smoke + emulator-guarded integration)
+├── tests/ (1,249 tests across the full suite, including extended and emulator tests)
 │   ├── conftest.py                        # requires_emulator guard (Windows DLL)
 │   ├── test_losses.py                     # Unit tests for physics loss functions
 │   ├── test_models.py                     # Unit tests for tensor shapes and forward passes
@@ -800,7 +800,7 @@ python -m src.evaluation.piml_sciml_ablation
 ```bash
 # Canonical install (imports `from src...`) + shortcuts:
 pip install -e ".[dev]"
-make test        # 1,138+ unit/smoke/guard tests (emulator tests skip off-Windows)
+make test        # standard suite (extended and emulator tests depend on configuration)
 make test-cov    # with coverage gate (fail under 46%)
 make lint        # ruff check src tests scripts
 make format      # ruff format src tests scripts

@@ -1,6 +1,6 @@
 # Prediction error and action selection in a discrete platform environment
 
-**Research manuscript · 14 December 2026 · Reproducibility draft**
+**Research manuscript · 14 December 2026 · Reproducibility draft** · [Download the five-page PDF](smw-sciml-manuscript.pdf)
 
 ## Abstract
 

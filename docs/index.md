@@ -1,6 +1,6 @@
 # smw-pinn
 
-[Read the research manuscript](manuscript.md) · [Paired policy study](paper/10-77-paired-ppo-and-component-ablations.md) · [Transfer results](paper/10-83-extrapolation-to-unseen-speeds.md)
+[Read the research manuscript](manuscript.md) · [Download the PDF](smw-sciml-manuscript.pdf) · [Paired policy study](paper/10-77-paired-ppo-and-component-ablations.md) · [Transfer results](paper/10-83-extrapolation-to-unseen-speeds.md)
 
 **Physics-Informed Neural Networks vs. Statistical Models in Super Mario World** -
 discrete dynamics modeling without computer vision, from genuine WRAM telemetry of a
