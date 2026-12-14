@@ -1,6 +1,30 @@
-[← 10.75](10-75-what-the-physics-informed-terms-of-piml.md) · [Contents](../../README.md#contents) · [12 →](12-scientific-integrity-statement.md)
+[← 10.83](10-83-extrapolation-to-unseen-speeds.md) · [Contents](../../README.md#contents) · [12 →](12-scientific-integrity-statement.md)
 
 ## 11. Complete Reproducibility Guide
+
+### Replication of sections 10.76 through 10.83
+
+Use Python 3.10 in the isolated environment described in the README, from the repository root. Use Git LFS and your own compatible dump for all live evaluations. The speed experiment, the invariant fit and the paired analysis itself run without the emulator. Pin CPU thread count to one per worker. The reference experiment used twelve workers.
+
+```bash
+python -m pip check
+python scripts/manage_states.py check --require-rom
+python scripts/manage_states.py verify
+python -m src.evaluation.visual_robustness
+python -m src.evaluation.paired_ppo --workers 12
+python -m src.evaluation.paired_analysis
+python -m src.training.train_invariant
+python -m src.evaluation.cross_level_benchmark
+python -m src.evaluation.regime_transfer
+python -m src.evaluation.speed_transfer
+python scripts/report_transfer.py
+```
+
+The raw PPO grid began at revision `c441dd3`. Its training metadata is nested under `training_meta` in the combined file. The analysis ran at `f59b704` with documentation and generated files in progress. The visual sweep started at `82bc642` with a clean tree and ended while reporting work was in progress. For these two records the final dirty flag is intentional. Compare `_meta.launch`, the input hashes and the recorded arguments when repeating them.
+
+The studies write to separate folders under `runs/`. Training the invariant model writes a new checkpoint under `runs/invariant/checkpoints`. The evaluation commands use the shipped checkpoint by default. Compare the two hashes before substituting a local fit. The last command renders the published table and figure from the archived JSON under `results/`. The grid resumes completed cells in `runs/paired`. For an independent run, pass the same new `--directory` to both paired commands.
+
+For full hardware coverage, set `SMW_EXTENDED_SMOKE=1` and `SMW_REQUIRE_EMULATOR=1` before `python -m src.cli test-cov`. A weekly Linux job runs the ten reduced pipelines and emulator-free integration tests. Hardware checks remain manual on the private runner. The standard CI floor remains applicable to hosts without the core or ROM.
 
 ### 11.1 Consolidated Repository Structure
 ```
@@ -804,7 +828,7 @@ smw-pinn check-all # the same gate on Windows, where `make` is usually unavailab
 * **Asset paths in one place (`src/utils/paths.py`):** the Libretro core, ROM, savestates, datasets and every `results/` output resolve through repo-root-anchored, `SMW_*`-overridable helpers (`require_rom`, `require_core`, `results_file`, `checkpoint_file`), so entry points behave identically from any working directory and a missing ROM produces an acquisition message instead of a traceback. The WRAM register map lives in `src/environment/wram.py`.
 * **Cross-platform runner (`src/cli.py`):** `pip install -e .` exposes `smw-pinn`, whose subcommands mirror the Makefile's study targets (`smw-pinn baselines`, `smw-pinn multiseed`, `smw-pinn sindy`, `smw-pinn corrected-physics`) plus a generic `smw-pinn run <module> [args...]`; `tests/test_cli_parity.py` refuses a Makefile study target with no subcommand, which is how ten of them (10.45-10.56) had quietly gone unregistered. The mypy configuration (`src`) lives here, so `make`, CI and `smw-pinn` cannot drift apart.
 * **Provenance and artifact index:** every artifact written by these tools embeds a `_meta` block (git SHA and dirty flag, library/CUDA versions, seed, command, UTC timestamp) via `src/utils/provenance.py:write_metrics`, and `results/MANIFEST.md` maps artifact → writer → command → README section. `tests/test_results_manifest.py` fails CI on an ownerless artifact, a fictional writer, a dangling claim, a growing `_meta` exemption list, a checkpoint newer than the result that used it, or a §10 headline that no longer matches its artifact.
-* **Fast smoke tests for the §10 studies:** eighteen emulator-free studies that otherwise need minutes or a GPU also ship a seconds-scale config (`configs/smoke_multiseed.yaml`, `smoke_sample_efficiency.yaml`, `smoke_pinn_ensemble.yaml`, `smoke_unified_ppo.yaml`, `smoke_set_multi_entity.yaml`, `smoke_deeponet.yaml`, `smoke_operators.yaml`, `smoke_symbolic_inverse.yaml`, `smoke_symbolic_tilemap.yaml`, `smoke_symbolic_engines.yaml`, `smoke_physics_injection.yaml`, `smoke_metric_decomposition.yaml`, `smoke_plateau_provenance.yaml`, `smoke_projection_cell.yaml`, `smoke_gate_excitation.yaml`, `smoke_effective_velocity.yaml`, `smoke_neural_ode.yaml`, `smoke_sindy.yaml`) plus the seconds-scale §10.54 audit, which needs no config at all, and `make smoke` / `smw-pinn smoke-all` runs them all into `results_smoke/` (git-ignored, so a smoke run can never overwrite a published artifact). `tests/test_smoke_runs.py` executes the two cheapest and contract-checks every config against its entry point's real `--help` output, because a config key the parser does not know is silently ignored. The studies that genuinely need the Libretro core and ROM (the §10.18–§10.34 recordings, the §10.44 closed-loop comparison, the §10.47 grid, the §10.51 projection arms, the §10.53 convention arms and the §10.55 integrator arms flown on the console, and the two excitation recorders of §10.45 and §10.52) are covered by `tests/test_hardware_loops.py` instead.
+* **Fast smoke tests for the §10 studies:** eighteen emulator-free studies that otherwise need minutes or a GPU also ship a seconds-scale config (`configs/smoke_multiseed.yaml`, `smoke_sample_efficiency.yaml`, `smoke_pinn_ensemble.yaml`, `smoke_unified_ppo.yaml`, `smoke_set_multi_entity.yaml`, `smoke_deeponet.yaml`, `smoke_operators.yaml`, `smoke_symbolic_inverse.yaml`, `smoke_symbolic_tilemap.yaml`, `smoke_symbolic_engines.yaml`, `smoke_physics_injection.yaml`, `smoke_metric_decomposition.yaml`, `smoke_plateau_provenance.yaml`, `smoke_projection_cell.yaml`, `smoke_gate_excitation.yaml`, `smoke_effective_velocity.yaml`, `smoke_neural_ode.yaml`, `smoke_sindy.yaml`) plus the seconds-scale §10.54 audit, which needs no config at all, and `make smoke` / `smw-pinn smoke-all` runs the ten registered pipelines into `results_smoke/` (git-ignored, so a smoke run can never overwrite a published artifact). `tests/test_smoke_runs.py` executes the two cheapest and contract-checks every config against its entry point's real `--help` output, because a config key the parser does not know is silently ignored. The studies that genuinely need the Libretro core and ROM (the §10.18–§10.34 recordings, the §10.44 closed-loop comparison, the §10.47 grid, the §10.51 projection arms, the §10.53 convention arms and the §10.55 integrator arms flown on the console, and the two excitation recorders of §10.45 and §10.52) are covered by `tests/test_hardware_loops.py` instead.
 * **Standardized episode preamble:** closed-loop episodes start with `SnesLibretroEmulator.start_episode()` (restore savestate → force gameplay mode `0x14` → warm-up frames → read state). Before it existed, ~15 scripts copy-pasted three different versions of that preamble and the difference was worth 3.4x progress (§10.38.1).
 * **Documentation site (the research document, one page per section):** `mkdocs.yml` + `docs/paper/` render the pages through mkdocs-material and MathJax, where GitHub's ~1,368-expression rendering limit does not apply per page. `scripts/mkdocs_hooks.py` re-points the pages' repository links for the site, and `.github/workflows/docs.yml` builds and publishes it on GitHub Pages. Locally: `pip install -r docs/requirements-docs.txt` then `mkdocs serve`.
 

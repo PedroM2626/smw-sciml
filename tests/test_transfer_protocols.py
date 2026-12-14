@@ -141,3 +141,102 @@ def test_empirical_regime_split():
     assert len(train) == 128 and min(test) > max(train)
     assert not any(b["water"].any() for name, b in data.items() if name != "t26")
     assert transfer.detector(data["t26"], int(train[-1]))["test_windows"] > 100
+
+
+def test_fit_compares_all_speed_models_on_the_same_episodes():
+    from src.environment.dataset_loader import load_and_preprocess_data
+
+    data = load_and_preprocess_data(seed=42)
+    result = speed_transfer.run(data, steps=1, seeds=(42,))
+    assert result["protocol"]["counts"] == {"train": 3321, "seen": 935, "unseen": 421}
+    assert {r["model"] for r in result["runs"]} == set(speed_transfer.FACTORIES)
+    assert all(np.isfinite(r["unseen"]["vx_mae"]) for r in result["runs"])
+
+
+def test_published_model_table_and_input_hashes():
+    import hashlib
+
+    from scripts.report_transfer import read, transfer_rows
+    from src.utils.document import full_document
+    from src.utils.paths import checkpoint_file
+
+    data = read("regime_transfer")
+    text = full_document()
+    assert all(row in text for row in transfer_rows(data))
+    for key, file, *_ in transfer.MODEL_REGISTRY:
+        with open(checkpoint_file(file), "rb") as f:
+            assert hashlib.sha256(f.read()).hexdigest() == data["models"][key]["sha256"]
+    assert (
+        data["protocol"]["water_training"] + data["protocol"]["water_test"]
+        == data["recordings"]["t26"]["water"]
+    )
+
+
+def test_frozen_models_have_distinct_input_and_target_windows():
+    from src.models.statistical_mlp import StatisticalMLPDynamics
+
+    rng = np.random.default_rng(42)
+    batch = {
+        "x": rng.normal(size=(300, 8)).astype("f"),
+        "a": np.zeros((300, 6), "f"),
+        "y": rng.normal(size=(300, 8)).astype("f"),
+        "valid": np.ones(300, bool),
+        "water": np.arange(300) > 120,
+    }
+    model = StatisticalMLPDynamics(hidden_dims=[8])
+    before = {k: v.clone() for k, v in model.state_dict().items()}
+    report = transfer.measure(
+        model, {"t2a": dict(batch, water=np.zeros(300, bool)), "t26": batch}, 15
+    )
+    assert set(report["adaptation"]) == {"0", "16", "64", "128"}
+    assert all(torch.equal(before[k], v) for k, v in model.state_dict().items())
+    assert report["domains"]["t26_water"]["drift"]["120"]["n"] == 60
+
+
+def test_published_visual_replication():
+    from scripts.report_transfer import read
+
+    cases = read("visual_robustness")["cases"]
+    assert len(cases) == len(list(scenarios()))
+    for case, (stage, frames, beta, sd, arms) in zip(cases, scenarios()):
+        protocol = case["protocol"]
+        assert protocol["max_frames_per_run"] == frames and protocol["state_file"] == stage
+        assert protocol["cbf_beta"] == beta and protocol["rgb_noise_sd"] == sd
+        assert set(case["runs"]) == set(arms)
+        for runs in case["runs"].values():
+            assert [r["seed"] for r in runs] == [42, 43, 44]
+            for r in runs:
+                assert r["macro_steps"] == sum(v[0] for v in r["strata"].values())
+                assert r["interventions"] == sum(v[1] for v in r["strata"].values())
+    clean = cases[1]["runs"]
+    assert [r["action_sha256"] for r in clean["neural_pixel_piml"]] == [
+        r["action_sha256"] for r in clean["neural_unconstrained"]
+    ]
+    assert cases[1]["arms_summary"]["neural_pixel_piml"]["interventions"] == 0
+
+
+def test_published_training_grid():
+    from scripts.report_transfer import read
+    from src.utils.document import full_document
+
+    payload = read("paired_ppo")
+    protocol = payload["protocol"]
+    assert len(payload["runs"]) == 600 and protocol["arms"] == VARIANTS
+    assert protocol["epochs"] == 25 and len(protocol["seeds"]) == 20
+    stats = analysis.summarize(protocol, payload["runs"])
+    assert len(stats["contrasts"]) == 27
+    text = full_document()
+    for key, value in stats.items():
+        if key == "power_sensitivity":
+            assert [r["power"] for r in value] == pytest.approx([r["power"] for r in payload[key]])
+        elif key == "contrasts":
+            for a, b in zip(payload[key], value):
+                assert a["holm_p"] == pytest.approx(b["holm_p"])
+                assert a["only_full"] == b["only_full"] and a["only_other"] == b["only_other"]
+    for stage, arms in stats["stages"].items():
+        for arm, row in arms.items():
+            lo, hi = row["wilson95"]
+            assert (
+                f"| 0x{stage[1:]} | `{arm}` | {row['pre']} | {row['cleared']} | {lo:.1%}–{hi:.1%} |"
+                in text
+            )

@@ -74,6 +74,7 @@ hooks:
 
 nav:
   - Home: index.md
+  - Research manuscript: manuscript.md
   - Paper:
       - '1. Project Overview & Abstract': paper/01-project-overview-abstract.md
       - '2. Introduction and Scientific Motivation': paper/02-introduction-and-scientific-motivation.md
@@ -160,5 +161,13 @@ nav:
           - '10.73 End-to-End Pixel Perception with Physics-Informed Reinforcement Learning (Pixel-PIML)': paper/10-73-end-to-end-pixel-perception-with-physics-informed-reinforcement-learning.md
           - '10.74 Aquatic Stage Clearance by Physics-Informed Reinforcement Learning (PIML-PPO Stage 0x26)': paper/10-74-aquatic-stage-clearance-by-physics-informed-reinforcement-learning.md
           - '10.75 What the Physics-Informed Terms of PIML-PPO Contribute: a Four-Arm Ablation': paper/10-75-what-the-physics-informed-terms-of-piml.md
+          - '10.76 When the visual filter changes an action': paper/10-76-when-the-visual-filter-changes-an-action.md
+          - '10.77 Paired PPO and component ablations': paper/10-77-paired-ppo-and-component-ablations.md
+          - '10.78 Zero-shot dynamics across stages': paper/10-78-zero-shot-dynamics-across-stages.md
+          - '10.79 Sensitivity to RGB noise': paper/10-79-sensitivity-to-rgb-noise.md
+          - '10.80 Detecting air and water transitions': paper/10-80-detecting-air-and-water-transitions.md
+          - '10.81 Prediction intervals under shift': paper/10-81-prediction-intervals-under-shift.md
+          - '10.82 Compute and adaptation costs': paper/10-82-compute-and-adaptation-costs.md
+          - '10.83 Extrapolation to unseen speeds': paper/10-83-extrapolation-to-unseen-speeds.md
       - '11. Complete Reproducibility Guide': paper/11-complete-reproducibility-guide.md
       - '12. Scientific Integrity Statement': paper/12-scientific-integrity-statement.md

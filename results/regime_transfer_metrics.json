@@ -1,0 +1,1686 @@
+{
+  "_meta": {
+    "generated_utc": "2026-12-14T14:20:32+00:00",
+    "git_sha": "82bc6428b2e9b58a483880454fcfa785360acf5c",
+    "git_dirty": false,
+    "python": "3.10.11",
+    "platform": "Windows 10 (AMD64)",
+    "torch": "2.5.1+cu121",
+    "cuda_available": true,
+    "cuda_device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "cuda_version": "12.1",
+    "numpy": "1.26.4",
+    "packages": {
+      "scipy": "1.15.3",
+      "scikit-learn": "1.5.2",
+      "gplearn": "0.4.2",
+      "torchvision": "0.20.1",
+      "pillow": "12.3.0",
+      "matplotlib": "3.10.9"
+    },
+    "argv": [
+      "python",
+      "-m",
+      "src.evaluation.regime_transfer"
+    ],
+    "seed": 42,
+    "command": "python -m src.evaluation.regime_transfer",
+    "launch": {
+      "generated_utc": "2026-12-14T14:19:52+00:00",
+      "git_sha": "82bc6428b2e9b58a483880454fcfa785360acf5c",
+      "git_dirty": false,
+      "python": "3.10.11",
+      "platform": "Windows 10 (AMD64)",
+      "torch": "2.5.1+cu121",
+      "cuda_available": true,
+      "cuda_device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "cuda_version": "12.1",
+      "numpy": "1.26.4",
+      "packages": {
+        "scipy": "1.15.3",
+        "scikit-learn": "1.5.2",
+        "gplearn": "0.4.2",
+        "torchvision": "0.20.1",
+        "pillow": "12.3.0",
+        "matplotlib": "3.10.9"
+      },
+      "argv": [
+        "python",
+        "-m",
+        "src.evaluation.regime_transfer"
+      ]
+    }
+  },
+  "recordings": {
+    "t2a": {
+      "rows": 4372,
+      "valid": 4276,
+      "water": 0,
+      "windows": {
+        "1": 4276,
+        "8": 4187,
+        "32": 4125,
+        "120": 3949
+      },
+      "hash": "ec888a866c887cc55afb6cef142a01b4cb3f35f06a0df171c30306d6d03788c4"
+    },
+    "t29": {
+      "rows": 3885,
+      "valid": 3553,
+      "water": 0,
+      "windows": {
+        "1": 3553,
+        "8": 3452,
+        "32": 3320,
+        "120": 2880
+      },
+      "hash": "5b3766fef59a66b8200d5f15ba2721d7f54e2130a242b79b25513f216fb4a2a0"
+    },
+    "t27": {
+      "rows": 2850,
+      "valid": 2753,
+      "water": 0,
+      "windows": {
+        "1": 2753,
+        "8": 2687,
+        "32": 2660,
+        "120": 2572
+      },
+      "hash": "e640ccd0e005331a0542c72c8270fd06d711ecccbd6a4b25f32c80ca33193f60"
+    },
+    "t26": {
+      "rows": 1858,
+      "valid": 1790,
+      "water": 611,
+      "windows": {
+        "1": 1790,
+        "8": 1650,
+        "32": 1374,
+        "120": 822
+      },
+      "hash": "c0117fedd39407a4c96e28b298423fc8bd1ef91a176a2cdd0c8d932706117c00"
+    }
+  },
+  "detector": {
+    "changes": 13,
+    "correct_at_change": 6,
+    "history": 8,
+    "training_windows": 564,
+    "test_windows": 1177,
+    "balanced_accuracy": 0.9210063484032621,
+    "confusion_air_water": [
+      [
+        652,
+        56
+      ],
+      [
+        37,
+        432
+      ]
+    ]
+  },
+  "protocol": {
+    "high_speed_threshold": 49.0,
+    "water_training": 128,
+    "water_test": 483,
+    "calibration": "t2a",
+    "calibration_target": 0.9,
+    "adaptation_updates": 30,
+    "threads": 1
+  },
+  "models": {
+    "mlp": {
+      "sha256": "4da1b04f016208269e894b2945fe65f2bd169352a8f84d8c12a3ff88586010b1",
+      "parameters": 36744,
+      "vx_radius": 40.935882568359375,
+      "cpu_us_per_row": 5.6703125,
+      "domains": {
+        "t2a_air": {
+          "n": 4276,
+          "vx_coverage": 0.9003741814780168,
+          "velocity_mae": 20.387388229370117,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2926.9230388351702
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2926.6708735620705
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2983.841894208921
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 3163.5074108588456
+            }
+          }
+        },
+        "t29_air": {
+          "n": 3553,
+          "vx_coverage": 0.8775682521812552,
+          "velocity_mae": 17.92774200439453,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2459.1805096483113
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2434.1401919681107
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2464.097762872566
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2558.851383655451
+            }
+          }
+        },
+        "t27_air": {
+          "n": 2753,
+          "vx_coverage": 0.7173992008717762,
+          "velocity_mae": 20.791397094726562,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2602.9036264280676
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2568.6053830314795
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2595.0207015559736
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2688.831882758489
+            }
+          }
+        },
+        "t26_water": {
+          "n": 611,
+          "vx_coverage": 1.0,
+          "velocity_mae": 3.008662700653076,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 854.6647171814776
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 819.3481966979186
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 816.5727716540555
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 856.678571219892
+            }
+          }
+        },
+        "t26_air": {
+          "n": 1179,
+          "vx_coverage": 1.0,
+          "velocity_mae": 13.040642738342285,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1162.2613707811313
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1159.9944190795675
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1155.3689320268402
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 988.1351013855874
+            }
+          }
+        }
+      },
+      "adaptation": {
+        "0": {
+          "velocity_mae": 3.224318742752075,
+          "position_mae": 474.46942138671875,
+          "fit_seconds": 1.0999792721122503e-06
+        },
+        "16": {
+          "velocity_mae": 2.601036310195923,
+          "position_mae": 472.26171875,
+          "fit_seconds": 3.258692700008396
+        },
+        "64": {
+          "velocity_mae": 2.7040462493896484,
+          "position_mae": 472.2586364746094,
+          "fit_seconds": 0.1329060000134632
+        },
+        "128": {
+          "velocity_mae": 2.5964109897613525,
+          "position_mae": 472.247802734375,
+          "fit_seconds": 0.12802190001821145
+        }
+      }
+    },
+    "soft_pinn": {
+      "sha256": "c77c2a1fddf373097af70e6963648278a8d2632478f383e9010c6416dea19c1b",
+      "parameters": 36744,
+      "vx_radius": 18.389490127563477,
+      "cpu_us_per_row": 2.735546875,
+      "domains": {
+        "t2a_air": {
+          "n": 4276,
+          "vx_coverage": 0.9003741814780168,
+          "velocity_mae": 23.979448318481445,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 3102.299822895431
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 3095.780673610414
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 3133.348547735486
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 3254.0894923374462
+            }
+          }
+        },
+        "t29_air": {
+          "n": 3553,
+          "vx_coverage": 0.9437095412327611,
+          "velocity_mae": 21.463226318359375,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2634.94830644185
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2601.1404907714304
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2615.8166262612453
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2694.745810370111
+            }
+          }
+        },
+        "t27_air": {
+          "n": 2753,
+          "vx_coverage": 0.8209226298583363,
+          "velocity_mae": 21.827932357788086,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2742.177413788989
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2697.322054249647
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2715.044928355399
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2802.07193851012
+            }
+          }
+        },
+        "t26_water": {
+          "n": 611,
+          "vx_coverage": 0.9983633387888707,
+          "velocity_mae": 8.619765281677246,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1065.8876458481836
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1027.2742265943066
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1006.4450006903064
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1044.0805038792214
+            }
+          }
+        },
+        "t26_air": {
+          "n": 1179,
+          "vx_coverage": 0.9949109414758269,
+          "velocity_mae": 26.45620346069336,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1348.590624471272
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1329.2131576566783
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1295.9871250210826
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1084.858409632231
+            }
+          }
+        }
+      },
+      "adaptation": {
+        "0": {
+          "velocity_mae": 8.474058151245117,
+          "position_mae": 666.3868408203125,
+          "fit_seconds": 5.999754648655653e-07
+        },
+        "16": {
+          "velocity_mae": 8.136582374572754,
+          "position_mae": 665.770263671875,
+          "fit_seconds": 0.11073570000007749
+        },
+        "64": {
+          "velocity_mae": 8.142668724060059,
+          "position_mae": 665.7709350585938,
+          "fit_seconds": 0.14191189999110065
+        },
+        "128": {
+          "velocity_mae": 8.108386039733887,
+          "position_mae": 665.7700805664062,
+          "fit_seconds": 0.1896411000052467
+        }
+      }
+    },
+    "hard_pinn": {
+      "sha256": "7d43ee031c103312e93d2d4e8395cdc49b9178724cc022f0f2f8f197435572a0",
+      "parameters": 36486,
+      "vx_radius": 3.404934883117676,
+      "cpu_us_per_row": 10.75546875,
+      "domains": {
+        "t2a_air": {
+          "n": 4276,
+          "vx_coverage": 0.9003741814780168,
+          "velocity_mae": 3.846173048019409,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.44232448707215083
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 9.305000965932697
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 94.06256054898797
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 483.8004040414669
+            }
+          }
+        },
+        "t29_air": {
+          "n": 3553,
+          "vx_coverage": 0.9636926540951308,
+          "velocity_mae": 2.994905710220337,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.3535321790950722
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 8.340738255282192
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 100.00580212068294
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 477.21333543595676
+            }
+          }
+        },
+        "t27_air": {
+          "n": 2753,
+          "vx_coverage": 0.9742099527787867,
+          "velocity_mae": 2.6320395469665527,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.36512162037106766
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 9.213319125707919
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 78.36713173466916
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 502.4721318207414
+            }
+          }
+        },
+        "t26_water": {
+          "n": 611,
+          "vx_coverage": 1.0,
+          "velocity_mae": 2.394880771636963,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.1017492198513076
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 3.7267726205821248
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 29.84872265358067
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 212.0759796229963
+            }
+          }
+        },
+        "t26_air": {
+          "n": 1179,
+          "vx_coverage": 0.9957591178965225,
+          "velocity_mae": 2.9935462474823,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.31641297184368566
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 9.502573637250162
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 92.44044361674798
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 422.7294589325222
+            }
+          }
+        }
+      },
+      "adaptation": {
+        "0": {
+          "velocity_mae": 2.4279773235321045,
+          "position_mae": 0.06613793969154358,
+          "fit_seconds": 5.00003807246685e-07
+        },
+        "16": {
+          "velocity_mae": 2.1127657890319824,
+          "position_mae": 0.04561888426542282,
+          "fit_seconds": 0.1681252999987919
+        },
+        "64": {
+          "velocity_mae": 2.03993558883667,
+          "position_mae": 0.04797053709626198,
+          "fit_seconds": 0.1915074000135064
+        },
+        "128": {
+          "velocity_mae": 2.088325023651123,
+          "position_mae": 0.04422006383538246,
+          "fit_seconds": 0.2120129000104498
+        }
+      }
+    },
+    "deeponet": {
+      "sha256": "727e113b970dd2beddb925b62d7bf8568ebe46c5ac62402237a706041673ef74",
+      "parameters": 52744,
+      "vx_radius": 25.163280487060547,
+      "cpu_us_per_row": 6.305859375,
+      "domains": {
+        "t2a_air": {
+          "n": 4276,
+          "vx_coverage": 0.9003741814780168,
+          "velocity_mae": 21.67858123779297,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2363.969891684729
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2281.795827295243
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2327.076746782149
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2446.497534757213
+            }
+          }
+        },
+        "t29_air": {
+          "n": 3553,
+          "vx_coverage": 0.9155643118491416,
+          "velocity_mae": 20.73291015625,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1879.7235820586486
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1798.4834104902832
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1827.0016374055122
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1928.7353459829772
+            }
+          }
+        },
+        "t27_air": {
+          "n": 2753,
+          "vx_coverage": 0.7856883399927352,
+          "velocity_mae": 22.809310913085938,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2089.99616937176
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1999.8390710431534
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2001.083888122239
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2063.835810238239
+            }
+          }
+        },
+        "t26_water": {
+          "n": 611,
+          "vx_coverage": 1.0,
+          "velocity_mae": 2.830249071121216,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 219.80499981434207
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 236.5010833793165
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 360.4376557149101
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 439.74763351918114
+            }
+          }
+        },
+        "t26_air": {
+          "n": 1179,
+          "vx_coverage": 0.993214588634436,
+          "velocity_mae": 25.370037078857422,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 677.0964574509617
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 672.3260549293243
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 719.5323555157873
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 683.6908984491806
+            }
+          }
+        }
+      },
+      "adaptation": {
+        "0": {
+          "velocity_mae": 2.763104200363159,
+          "position_mae": 151.0929412841797,
+          "fit_seconds": 5.999754648655653e-07
+        },
+        "16": {
+          "velocity_mae": 3.2944529056549072,
+          "position_mae": 94.99359130859375,
+          "fit_seconds": 0.1768397000269033
+        },
+        "64": {
+          "velocity_mae": 3.365990161895752,
+          "position_mae": 97.26567840576172,
+          "fit_seconds": 0.1351954999845475
+        },
+        "128": {
+          "velocity_mae": 2.8166165351867676,
+          "position_mae": 89.7636947631836,
+          "fit_seconds": 0.19417750000138767
+        }
+      }
+    },
+    "physics_constrained_deeponet": {
+      "sha256": "47c68dc69da7415f3f24bb00e8f4925f3d8700fe54939ffc7d55bd5b53c45179",
+      "parameters": 52742,
+      "vx_radius": 3.015321731567383,
+      "cpu_us_per_row": 6.1625,
+      "domains": {
+        "t2a_air": {
+          "n": 4276,
+          "vx_coverage": 0.9003741814780168,
+          "velocity_mae": 5.061034679412842,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.6657419211047475
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 15.407925599774975
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 110.2524641151972
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 543.7636463343906
+            }
+          }
+        },
+        "t29_air": {
+          "n": 3553,
+          "vx_coverage": 0.9600337742752604,
+          "velocity_mae": 4.560495376586914,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.5556997554337091
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 14.234356232376449
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 113.5956967539419
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 522.6385346169769
+            }
+          }
+        },
+        "t27_air": {
+          "n": 2753,
+          "vx_coverage": 0.9375227025063567,
+          "velocity_mae": 4.244113922119141,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.5538720046588461
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 15.376889246408457
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 98.29619316541554
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 551.2000685909095
+            }
+          }
+        },
+        "t26_water": {
+          "n": 611,
+          "vx_coverage": 1.0,
+          "velocity_mae": 2.534999132156372,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.1327926929267462
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 3.7741645920850533
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 28.695849467597334
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 204.14457111755394
+            }
+          }
+        },
+        "t26_air": {
+          "n": 1179,
+          "vx_coverage": 0.9889737065309584,
+          "velocity_mae": 3.442690849304199,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.4120550535142413
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 12.29535259001592
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 102.21131186507182
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 354.70886881151614
+            }
+          }
+        }
+      },
+      "adaptation": {
+        "0": {
+          "velocity_mae": 2.583070755004883,
+          "position_mae": 0.085404172539711,
+          "fit_seconds": 6.00004568696022e-07
+        },
+        "16": {
+          "velocity_mae": 2.5731239318847656,
+          "position_mae": 0.0891135111451149,
+          "fit_seconds": 0.20688280000467785
+        },
+        "64": {
+          "velocity_mae": 2.4504404067993164,
+          "position_mae": 0.09789369255304337,
+          "fit_seconds": 0.18316780001623556
+        },
+        "128": {
+          "velocity_mae": 2.280331611633301,
+          "position_mae": 0.06265969574451447,
+          "fit_seconds": 0.18221379999886267
+        }
+      }
+    },
+    "fno": {
+      "sha256": "bc5e6bade71555d2b08c8772ba2867f3ea14e24dbb248dab49086816aed728b5",
+      "parameters": 14537,
+      "vx_radius": 37.398582458496094,
+      "cpu_us_per_row": 54.16015625,
+      "domains": {
+        "t2a_air": {
+          "n": 4276,
+          "vx_coverage": 0.9003741814780168,
+          "velocity_mae": 22.55667495727539,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 221.48394420516658
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 522.3341041363474
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 892.7276460392334
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1081.162484859237
+            }
+          }
+        },
+        "t29_air": {
+          "n": 3553,
+          "vx_coverage": 0.7953841823810864,
+          "velocity_mae": 20.803436279296875,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 170.1329265751935
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 416.6399746572355
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 727.2008557776148
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 945.8514078577477
+            }
+          }
+        },
+        "t27_air": {
+          "n": 2753,
+          "vx_coverage": 0.4714856520159826,
+          "velocity_mae": 40.49897384643555,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 235.7837883799388
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 568.814426075952
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 868.1638157772782
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1192.2960749570175
+            }
+          }
+        },
+        "t26_water": {
+          "n": 611,
+          "vx_coverage": 1.0,
+          "velocity_mae": 2.3432068824768066,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 4.408364738764959
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 26.214794274794734
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 98.51380471654713
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 276.3427062092326
+            }
+          }
+        },
+        "t26_air": {
+          "n": 1179,
+          "vx_coverage": 1.0,
+          "velocity_mae": 5.368531703948975,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 35.26083027305915
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 113.48326369962203
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 282.2584900523584
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 471.1019407695806
+            }
+          }
+        }
+      },
+      "adaptation": {
+        "0": {
+          "velocity_mae": 2.3467748165130615,
+          "position_mae": 3.0830233097076416,
+          "fit_seconds": 3.00002284348011e-07
+        },
+        "16": {
+          "velocity_mae": 2.3020923137664795,
+          "position_mae": 1.4663296937942505,
+          "fit_seconds": 0.27745280001545325
+        },
+        "64": {
+          "velocity_mae": 2.6505472660064697,
+          "position_mae": 2.227264404296875,
+          "fit_seconds": 0.3838926999887917
+        },
+        "128": {
+          "velocity_mae": 2.4197843074798584,
+          "position_mae": 2.1998634338378906,
+          "fit_seconds": 0.6483464000048116
+        }
+      }
+    },
+    "invariant": {
+      "sha256": "af30bd7c6311282d5e1f46d268e95f8e23931113dc98eb1f25272bd5977ca26e",
+      "parameters": 36230,
+      "vx_radius": 2.5700035095214844,
+      "cpu_us_per_row": 3.1828125,
+      "domains": {
+        "t2a_air": {
+          "n": 4276,
+          "vx_coverage": 0.9003741814780168,
+          "velocity_mae": 3.2882280349731445,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.39036590847284514
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 8.683837187946029
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 76.66806719469523
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 383.0052833561785
+            }
+          }
+        },
+        "t29_air": {
+          "n": 3553,
+          "vx_coverage": 0.9468055164649591,
+          "velocity_mae": 1.9632328748703003,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.2619689699978075
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 4.310693839673513
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 64.93311429258779
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 335.49379705000524
+            }
+          }
+        },
+        "t27_air": {
+          "n": 2753,
+          "vx_coverage": 0.9567744278968399,
+          "velocity_mae": 1.6224143505096436,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.2714034237593591
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 4.848381357843207
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 38.069131266780246
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 357.5228909245053
+            }
+          }
+        },
+        "t26_water": {
+          "n": 611,
+          "vx_coverage": 0.7414075286415712,
+          "velocity_mae": 2.7640767097473145,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.18407305656061287
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 4.686815464509279
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 42.61880735796601
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 210.20407606097083
+            }
+          }
+        },
+        "t26_air": {
+          "n": 1179,
+          "vx_coverage": 0.9855810008481765,
+          "velocity_mae": 2.6960537433624268,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.26299251936960755
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 8.126932114700036
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 80.51764972861135
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 388.0004445940602
+            }
+          }
+        }
+      },
+      "adaptation": {
+        "0": {
+          "velocity_mae": 2.6981945037841797,
+          "position_mae": 0.12732546031475067,
+          "fit_seconds": 5.999754648655653e-07
+        },
+        "16": {
+          "velocity_mae": 1.9316211938858032,
+          "position_mae": 0.037786323577165604,
+          "fit_seconds": 0.12739270000020042
+        },
+        "64": {
+          "velocity_mae": 1.9442050457000732,
+          "position_mae": 0.03471232205629349,
+          "fit_seconds": 0.19546980000450276
+        },
+        "128": {
+          "velocity_mae": 1.9490958452224731,
+          "position_mae": 0.033516641706228256,
+          "fit_seconds": 0.21296800000709482
+        }
+      }
+    },
+    "lstm": {
+      "sha256": "eeb55cf442370da1c1fbb6bbf7395361218e18a33989a8d498b912c844d48fe3",
+      "parameters": 223368,
+      "vx_radius": 28.398822784423828,
+      "cpu_us_per_row": 12.1,
+      "domains": {
+        "t2a_air": {
+          "n": 4276,
+          "vx_coverage": 0.9003741814780168,
+          "velocity_mae": 23.647146224975586,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 3139.7148777393877
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2990.441336898568
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 3027.457121244588
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 3147.896291397685
+            }
+          }
+        },
+        "t29_air": {
+          "n": 3553,
+          "vx_coverage": 0.8877005347593583,
+          "velocity_mae": 23.11927032470703,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2665.769232113097
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2495.6544732586817
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2509.948476846199
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2586.9724080518617
+            }
+          }
+        },
+        "t27_air": {
+          "n": 2753,
+          "vx_coverage": 0.5365056302215765,
+          "velocity_mae": 25.64309310913086,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2788.4774415312477
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2608.561612189792
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2624.7944811073485
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 2709.3191905482677
+            }
+          }
+        },
+        "t26_water": {
+          "n": 611,
+          "vx_coverage": 1.0,
+          "velocity_mae": 4.688356876373291,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1064.4249489290398
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 906.9256075605311
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 885.9613772883444
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 924.5402576042491
+            }
+          }
+        },
+        "t26_air": {
+          "n": 1179,
+          "vx_coverage": 1.0,
+          "velocity_mae": 30.583276748657227,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1357.9854231549975
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1220.7405490313638
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 1183.7090421431749
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 961.001517918393
+            }
+          }
+        }
+      },
+      "adaptation": {
+        "0": {
+          "velocity_mae": 4.5727458000183105,
+          "position_mae": 661.8726806640625,
+          "fit_seconds": 1.1999800335615873e-06
+        },
+        "16": {
+          "velocity_mae": 3.9413087368011475,
+          "position_mae": 646.1657104492188,
+          "fit_seconds": 0.5559576999803539
+        },
+        "64": {
+          "velocity_mae": 3.9544267654418945,
+          "position_mae": 646.1017456054688,
+          "fit_seconds": 0.7855510000081267
+        },
+        "128": {
+          "velocity_mae": 3.9355413913726807,
+          "position_mae": 645.6410522460938,
+          "fit_seconds": 1.306551399989985
+        }
+      }
+    },
+    "analytical": {
+      "sha256": null,
+      "parameters": 0,
+      "vx_radius": 3.0,
+      "cpu_us_per_row": 1.97265625,
+      "domains": {
+        "t2a_air": {
+          "n": 4276,
+          "vx_coverage": 0.9155753040224509,
+          "velocity_mae": 2.725210428237915,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.21125939929379295
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 7.883614467622872
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 102.64170247677208
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 480.192274253341
+            }
+          }
+        },
+        "t29_air": {
+          "n": 3553,
+          "vx_coverage": 0.9690402476780186,
+          "velocity_mae": 3.7466928958892822,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.10633135694488477
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 5.267106505215661
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 68.02475663371061
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 363.2442982220879
+            }
+          }
+        },
+        "t27_air": {
+          "n": 2753,
+          "vx_coverage": 0.9996367598982928,
+          "velocity_mae": 6.7969489097595215,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.14359050026435785
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 7.597761021965919
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 43.26576698677982
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 311.3115391192595
+            }
+          }
+        },
+        "t26_water": {
+          "n": 611,
+          "vx_coverage": 1.0,
+          "velocity_mae": 4.379705429077148,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.0
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 11.13760234900328
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 117.86417761464834
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 533.9137416505697
+            }
+          }
+        },
+        "t26_air": {
+          "n": 1179,
+          "vx_coverage": 0.9949109414758269,
+          "velocity_mae": 2.3778626918792725,
+          "high_speed_n": 0,
+          "high_speed_vx_mae": null,
+          "drift": {
+            "1": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 0.06897208691207961
+            },
+            "8": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 7.539465796303634
+            },
+            "32": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 87.50506090426673
+            },
+            "120": {
+              "n": 64,
+              "divergent": 0,
+              "mean_px": 433.07752757979256
+            }
+          }
+        }
+      }
+    }
+  }
+}

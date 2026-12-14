@@ -158,6 +158,12 @@ through the installed console script: `smw-pinn benchmark`, `smw-pinn multiseed`
 | `pixel_estimator_full_stage_metrics.json` | `src/training/train_pixel_estimator.py` | no | 10.73 |
 | `pixel_piml_full_clearance_metrics.json` | `src/evaluation/pixel_piml_closed_loop.py` | yes | 10.73 |
 | `piml_stage_ppo_aquatic_0x26_metrics.json` | `src/training/piml_stage_ppo.py` | yes | 10.74 |
+| `visual_robustness_metrics.json` | `src/evaluation/visual_robustness.py` | yes | 10.76, 10.79 |
+| `paired_ppo_metrics.json` | `src/evaluation/paired_analysis.py` | yes | 10.77 |
+| `regime_transfer_metrics.json` | `src/evaluation/regime_transfer.py` | yes | 10.78, 10.80–10.82 |
+| `speed_transfer_metrics.json` | `src/evaluation/speed_transfer.py` | no | 10.83 |
+| `cross_level_replication_metrics.json` | `src/evaluation/cross_level_benchmark.py` | yes | 10.78 |
+| `invariant_fit_metrics.json` | `src/training/train_invariant.py` | no | 10.78 |
 
 ## Input freshness
 
@@ -176,6 +182,9 @@ Commit dates only exist if the checkout carries history, so CI clones with
 judging every dependency pair a tie.
 
 ```freshness
+      visual_robustness_metrics.json <- pixel_estimator_retrain_level_pair_best.pt pixel_estimator_full_stage_best.pt dagger_policy_best.pt
+      cross_level_replication_metrics.json <- mlp_best.pt pinn_hard_best.pt pinn_invariant_best.pt
+      regime_transfer_metrics.json <- mlp_best.pt pinn_soft_best.pt pinn_hard_best.pt operator_fno_best.pt operator_physicsconstrained_deeponet_best.pt deeponet_best.pt lstm_best.pt pinn_invariant_best.pt
       mbrl_mpc_metrics.json         <- pinn_hard_best.pt pinn_soft_best.pt mlp_best.pt
       oracle_mpc_metrics.json       <- pinn_hard_best.pt
       mpc_reproduction_metrics.json <- pinn_hard_best.pt pinn_soft_best.pt mlp_best.pt

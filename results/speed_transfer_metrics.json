@@ -1,0 +1,384 @@
+{
+  "_meta": {
+    "generated_utc": "2026-12-14T14:20:35+00:00",
+    "git_sha": "82bc6428b2e9b58a483880454fcfa785360acf5c",
+    "git_dirty": false,
+    "python": "3.10.11",
+    "platform": "Windows 10 (AMD64)",
+    "torch": "2.5.1+cu121",
+    "cuda_available": true,
+    "cuda_device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "cuda_version": "12.1",
+    "numpy": "1.26.4",
+    "packages": {
+      "scipy": "1.15.3",
+      "scikit-learn": "1.5.2",
+      "gplearn": "0.4.2",
+      "torchvision": "0.20.1",
+      "pillow": "12.3.0",
+      "matplotlib": "3.10.9"
+    },
+    "argv": [
+      "python",
+      "-m",
+      "src.evaluation.speed_transfer"
+    ],
+    "seed": 42,
+    "command": "python -m src.evaluation.speed_transfer",
+    "launch": {
+      "generated_utc": "2026-12-14T14:19:52+00:00",
+      "git_sha": "82bc6428b2e9b58a483880454fcfa785360acf5c",
+      "git_dirty": false,
+      "python": "3.10.11",
+      "platform": "Windows 10 (AMD64)",
+      "torch": "2.5.1+cu121",
+      "cuda_available": true,
+      "cuda_device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "cuda_version": "12.1",
+      "numpy": "1.26.4",
+      "packages": {
+        "scipy": "1.15.3",
+        "scikit-learn": "1.5.2",
+        "gplearn": "0.4.2",
+        "torchvision": "0.20.1",
+        "pillow": "12.3.0",
+        "matplotlib": "3.10.9"
+      },
+      "argv": [
+        "python",
+        "-m",
+        "src.evaluation.speed_transfer"
+      ]
+    }
+  },
+  "protocol": {
+    "cap": 24,
+    "steps": 120,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "batch_size": 128,
+    "split_seed": 42,
+    "counts": {
+      "train": 3321,
+      "seen": 935,
+      "unseen": 421
+    }
+  },
+  "runs": [
+    {
+      "model": "mlp",
+      "seed": 42,
+      "seconds": 0.9220591000048444,
+      "seen": {
+        "vx_mae": 9.93574333190918,
+        "position_mae": 296.3917541503906
+      },
+      "unseen": {
+        "vx_mae": 26.0120906829834,
+        "position_mae": 266.0731201171875
+      }
+    },
+    {
+      "model": "soft_pinn",
+      "seed": 42,
+      "seconds": 1.00875680000172,
+      "seen": {
+        "vx_mae": 9.898869514465332,
+        "position_mae": 295.80218505859375
+      },
+      "unseen": {
+        "vx_mae": 28.012554168701172,
+        "position_mae": 265.3725280761719
+      }
+    },
+    {
+      "model": "hard_pinn",
+      "seed": 42,
+      "seconds": 0.8690136999939568,
+      "seen": {
+        "vx_mae": 0.9616368412971497,
+        "position_mae": 0.32060667872428894
+      },
+      "unseen": {
+        "vx_mae": 1.2865886688232422,
+        "position_mae": 0.4962581396102905
+      }
+    },
+    {
+      "model": "deeponet",
+      "seed": 42,
+      "seconds": 1.0650216999929398,
+      "seen": {
+        "vx_mae": 13.959094047546387,
+        "position_mae": 95.12342834472656
+      },
+      "unseen": {
+        "vx_mae": 20.669979095458984,
+        "position_mae": 97.49498748779297
+      }
+    },
+    {
+      "model": "physics_constrained_deeponet",
+      "seed": 42,
+      "seconds": 1.1176617999735754,
+      "seen": {
+        "vx_mae": 1.0441993474960327,
+        "position_mae": 0.3051111698150635
+      },
+      "unseen": {
+        "vx_mae": 1.3182717561721802,
+        "position_mae": 0.4721718728542328
+      }
+    },
+    {
+      "model": "fno",
+      "seed": 42,
+      "seconds": 3.5941872999828774,
+      "seen": {
+        "vx_mae": 8.481492042541504,
+        "position_mae": 6.158148765563965
+      },
+      "unseen": {
+        "vx_mae": 21.413829803466797,
+        "position_mae": 7.1440205574035645
+      }
+    },
+    {
+      "model": "lstm",
+      "seed": 42,
+      "seconds": 4.1168108000129,
+      "seen": {
+        "vx_mae": 11.00171184539795,
+        "position_mae": 196.86126708984375
+      },
+      "unseen": {
+        "vx_mae": 24.439416885375977,
+        "position_mae": 169.39366149902344
+      }
+    },
+    {
+      "model": "invariant",
+      "seed": 42,
+      "seconds": 0.932781099982094,
+      "seen": {
+        "vx_mae": 0.8006235957145691,
+        "position_mae": 0.32579344511032104
+      },
+      "unseen": {
+        "vx_mae": 1.2501181364059448,
+        "position_mae": 0.49468061327934265
+      }
+    },
+    {
+      "model": "mlp",
+      "seed": 43,
+      "seconds": 0.6241225000121631,
+      "seen": {
+        "vx_mae": 9.538390159606934,
+        "position_mae": 295.4447937011719
+      },
+      "unseen": {
+        "vx_mae": 25.650367736816406,
+        "position_mae": 265.2566223144531
+      }
+    },
+    {
+      "model": "soft_pinn",
+      "seed": 43,
+      "seconds": 0.9859273999754805,
+      "seen": {
+        "vx_mae": 10.163966178894043,
+        "position_mae": 295.08984375
+      },
+      "unseen": {
+        "vx_mae": 26.95729637145996,
+        "position_mae": 264.6577453613281
+      }
+    },
+    {
+      "model": "hard_pinn",
+      "seed": 43,
+      "seconds": 0.851221400022041,
+      "seen": {
+        "vx_mae": 0.9967911839485168,
+        "position_mae": 0.3218679428100586
+      },
+      "unseen": {
+        "vx_mae": 1.2534215450286865,
+        "position_mae": 0.49334320425987244
+      }
+    },
+    {
+      "model": "deeponet",
+      "seed": 43,
+      "seconds": 0.9553901999897789,
+      "seen": {
+        "vx_mae": 12.636134147644043,
+        "position_mae": 94.22657012939453
+      },
+      "unseen": {
+        "vx_mae": 21.064842224121094,
+        "position_mae": 97.61534118652344
+      }
+    },
+    {
+      "model": "physics_constrained_deeponet",
+      "seed": 43,
+      "seconds": 1.0242137000022922,
+      "seen": {
+        "vx_mae": 0.9411200881004333,
+        "position_mae": 0.31503307819366455
+      },
+      "unseen": {
+        "vx_mae": 1.3097727298736572,
+        "position_mae": 0.4805269241333008
+      }
+    },
+    {
+      "model": "fno",
+      "seed": 43,
+      "seconds": 3.2594977999979164,
+      "seen": {
+        "vx_mae": 9.839091300964355,
+        "position_mae": 5.080896854400635
+      },
+      "unseen": {
+        "vx_mae": 23.651718139648438,
+        "position_mae": 7.493377685546875
+      }
+    },
+    {
+      "model": "lstm",
+      "seed": 43,
+      "seconds": 3.8971065999940038,
+      "seen": {
+        "vx_mae": 11.256851196289062,
+        "position_mae": 179.00172424316406
+      },
+      "unseen": {
+        "vx_mae": 23.781904220581055,
+        "position_mae": 152.423095703125
+      }
+    },
+    {
+      "model": "invariant",
+      "seed": 43,
+      "seconds": 0.76097820000723,
+      "seen": {
+        "vx_mae": 0.7454851865768433,
+        "position_mae": 0.3280145823955536
+      },
+      "unseen": {
+        "vx_mae": 1.2179847955703735,
+        "position_mae": 0.4981361925601959
+      }
+    },
+    {
+      "model": "mlp",
+      "seed": 44,
+      "seconds": 0.6984781000064686,
+      "seen": {
+        "vx_mae": 9.888531684875488,
+        "position_mae": 295.85833740234375
+      },
+      "unseen": {
+        "vx_mae": 25.86920738220215,
+        "position_mae": 265.55572509765625
+      }
+    },
+    {
+      "model": "soft_pinn",
+      "seed": 44,
+      "seconds": 0.8919599000073504,
+      "seen": {
+        "vx_mae": 10.230957984924316,
+        "position_mae": 295.8689880371094
+      },
+      "unseen": {
+        "vx_mae": 26.77349281311035,
+        "position_mae": 265.43951416015625
+      }
+    },
+    {
+      "model": "hard_pinn",
+      "seed": 44,
+      "seconds": 0.807573300000513,
+      "seen": {
+        "vx_mae": 1.0059399604797363,
+        "position_mae": 0.3236246407032013
+      },
+      "unseen": {
+        "vx_mae": 1.2611974477767944,
+        "position_mae": 0.49456238746643066
+      }
+    },
+    {
+      "model": "deeponet",
+      "seed": 44,
+      "seconds": 0.9627608000009786,
+      "seen": {
+        "vx_mae": 11.172398567199707,
+        "position_mae": 104.95033264160156
+      },
+      "unseen": {
+        "vx_mae": 24.307130813598633,
+        "position_mae": 107.35429382324219
+      }
+    },
+    {
+      "model": "physics_constrained_deeponet",
+      "seed": 44,
+      "seconds": 0.9907577999983914,
+      "seen": {
+        "vx_mae": 1.0226668119430542,
+        "position_mae": 0.3217602074146271
+      },
+      "unseen": {
+        "vx_mae": 1.309774398803711,
+        "position_mae": 0.48565152287483215
+      }
+    },
+    {
+      "model": "fno",
+      "seed": 44,
+      "seconds": 3.299445200012997,
+      "seen": {
+        "vx_mae": 5.405838489532471,
+        "position_mae": 16.636417388916016
+      },
+      "unseen": {
+        "vx_mae": 16.75675392150879,
+        "position_mae": 17.261674880981445
+      }
+    },
+    {
+      "model": "lstm",
+      "seed": 44,
+      "seconds": 3.696100499975728,
+      "seen": {
+        "vx_mae": 11.108633041381836,
+        "position_mae": 195.78363037109375
+      },
+      "unseen": {
+        "vx_mae": 24.164127349853516,
+        "position_mae": 168.31674194335938
+      }
+    },
+    {
+      "model": "invariant",
+      "seed": 44,
+      "seconds": 0.8016147000016645,
+      "seen": {
+        "vx_mae": 0.7161980867385864,
+        "position_mae": 0.3238834738731384
+      },
+      "unseen": {
+        "vx_mae": 1.1954679489135742,
+        "position_mae": 0.48910266160964966
+      }
+    }
+  ]
+}

@@ -9,6 +9,22 @@ numbers* - those are reported here and in README Section 12, never applied silen
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-14
+
+- Compare eight learned predictors and an analytical rule on frame-aligned traces.
+  Add an air/water classifier, empirical intervals, fixed-budget adaptation and
+  held-out speed experiments. Publish results and the reproducibility draft.
+- Correct §10.16. The old invariant score has unverifiable training status.
+  Train and ship the missing checkpoint and fail if it cannot be loaded.
+
+## [0.4.0] - 2026-12-14
+
+- Evaluate 600 stage/arm/seed combinations, including complete demonstration removal.
+  Report Wilson intervals, exact paired contrasts, Holm adjustment and power sensitivity.
+- Compare matched neural proposals at three filter strengths and three RGB noise levels.
+  Add extended CPU and hardware tests and include subprocesses in coverage.
+
+
 ## [0.3.1] - 2026-12-14
 
 - Correct the interpretation of the fixed-logit baseline in §10.73. The 2,639.3 px
@@ -1511,7 +1527,9 @@ tilemap world models, DAgger, distillation, cross-stage generalization).
 - `results/MANIFEST.md` artifact index with CI-enforced provenance (`_meta`), writer,
   command, README-section mapping and checkpoint-freshness gates.
 
-[Unreleased]: https://github.com/PedroM2626/smw-sciml/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/PedroM2626/smw-sciml/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/PedroM2626/smw-sciml/releases/tag/v0.5.0
+[0.4.0]: https://github.com/PedroM2626/smw-sciml/releases/tag/v0.4.0
 [0.3.1]: https://github.com/PedroM2626/smw-sciml/releases/tag/v0.3.1
 [0.3.0]: https://github.com/PedroM2626/smw-sciml/releases/tag/v0.3.0
 [0.2.0]: https://github.com/PedroM2626/smw-sciml/releases/tag/v0.2.0

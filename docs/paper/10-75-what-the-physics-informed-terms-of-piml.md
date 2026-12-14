@@ -1,4 +1,4 @@
-[← 10.74](10-74-aquatic-stage-clearance-by-physics-informed-reinforcement-learning.md) · [Contents](../../README.md#contents) · [11 →](11-complete-reproducibility-guide.md)
+[← 10.74](10-74-aquatic-stage-clearance-by-physics-informed-reinforcement-learning.md) · [Contents](../../README.md#contents) · [10.76 →](10-76-when-the-visual-filter-changes-an-action.md)
 
 ### 10.75 What the Physics-Informed Terms of PIML-PPO Contribute: a Four-Arm Ablation
 
