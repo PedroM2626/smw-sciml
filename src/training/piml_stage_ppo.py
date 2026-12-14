@@ -768,6 +768,7 @@ def train_piml_stage_ppo_single(
     require_clear: bool = True,
     save_checkpoint: bool = True,
     pre_polish_eval: bool = False,
+    demonstration: bool = True,
 ) -> Dict[str, Any]:
     """Train a Physics-Informed PPO (`PIMLStageActorCritic`) agent on `state_name` and verify its closed-loop clear.
 
@@ -791,10 +792,15 @@ def train_piml_stage_ppo_single(
         root_state = handle.read()
 
     hold_trigger = hold_trigger_for(state_name)
-    ref_actions = extract_reference_actions(emu, root_state, state_name)
-    clear_data, frontiers = build_clear_dataset_and_frontiers(
-        emu, root_state, ref_actions, gamma=gamma, hold_trigger=hold_trigger
-    )
+    if demonstration:
+        ref_actions = extract_reference_actions(emu, root_state, state_name)
+        clear_data, frontiers = build_clear_dataset_and_frontiers(
+            emu, root_state, ref_actions, gamma=gamma, hold_trigger=hold_trigger
+        )
+    else:
+        frontiers = []
+        polish = False
+        lambda_sil = 0.0
 
     model = PIMLStageActorCritic(
         obs_dim=OBS_DIM,
@@ -811,11 +817,14 @@ def train_piml_stage_ppo_single(
     phys_act_fn = ActionPhysicsViolation()
 
     # Tensors for the best clearing trajectory buffer D_clear (Self-Imitation + Hard PINN + Value anchor)
-    anchor_obs = torch.as_tensor(clear_data["obs"], dtype=torch.float32, device=device)
-    anchor_phys = torch.as_tensor(clear_data["phys"], dtype=torch.float32, device=device)
-    anchor_act = torch.as_tensor(clear_data["actions"], dtype=torch.long, device=device)
-    anchor_next_phys = torch.as_tensor(clear_data["next_phys"], dtype=torch.float32, device=device)
-    anchor_ret = torch.as_tensor(clear_data["returns"], dtype=torch.float32, device=device)
+    if demonstration:
+        anchor_obs = torch.as_tensor(clear_data["obs"], dtype=torch.float32, device=device)
+        anchor_phys = torch.as_tensor(clear_data["phys"], dtype=torch.float32, device=device)
+        anchor_act = torch.as_tensor(clear_data["actions"], dtype=torch.long, device=device)
+        anchor_next_phys = torch.as_tensor(
+            clear_data["next_phys"], dtype=torch.float32, device=device
+        )
+        anchor_ret = torch.as_tensor(clear_data["returns"], dtype=torch.float32, device=device)
 
     history: List[Dict[str, Any]] = []
     t0 = time.time()
@@ -942,27 +951,33 @@ def train_piml_stage_ppo_single(
             loss_phys_act_on = phys_act_fn(b_phys.detach(), expected_buttons_on)
 
             # (b) Anchor buffer (Self-Imitation + Value + HJB + Hard PINN dynamics)
-            a_phys_req = anchor_phys.detach().clone().requires_grad_(True)
-            dist_anc, val_anc, _ = model(anchor_obs, a_phys_req)
-            loss_sil = F.cross_entropy(dist_anc.logits, anchor_act)
-            loss_val_anc = F.smooth_l1_loss(val_anc, anchor_ret)
-            loss_hjb_anc = hjb_loss_fn(a_phys_req, val_anc)
+            if demonstration:
+                a_phys_req = anchor_phys.detach().clone().requires_grad_(True)
+                dist_anc, val_anc, _ = model(anchor_obs, a_phys_req)
+                loss_sil = F.cross_entropy(dist_anc.logits, anchor_act)
+                loss_val_anc = F.smooth_l1_loss(val_anc, anchor_ret)
+                loss_hjb_anc = hjb_loss_fn(a_phys_req, val_anc)
 
-            expected_buttons_anc = dist_anc.probs @ model.cbf_filter.action_table
-            loss_phys_act_anc = phys_act_fn(anchor_phys.detach(), expected_buttons_anc)
+                expected_buttons_anc = dist_anc.probs @ model.cbf_filter.action_table
+                loss_phys_act_anc = phys_act_fn(anchor_phys.detach(), expected_buttons_anc)
 
-            # Hard-constrained Residual PINN dynamics loss on combined transitions
-            all_obs = torch.cat([b_obs, anchor_obs], dim=0)
-            all_phys = torch.cat([b_phys.detach(), anchor_phys.detach()], dim=0)
-            all_act = torch.cat([b_act, anchor_act], dim=0)
-            all_next_phys = torch.cat([b_next_phys, anchor_next_phys], dim=0)
-            pred_kin, struct_res = model.predict_kinematics(all_obs, all_phys, all_act)
-            # Scale velocity & position error in pixels/subpixels
-            loss_pinn = F.mse_loss(pred_kin / 32.0, all_next_phys[:, :4] / 32.0)
+                # Hard-constrained Residual PINN dynamics loss on combined transitions
+                all_obs = torch.cat([b_obs, anchor_obs], dim=0)
+                all_phys = torch.cat([b_phys.detach(), anchor_phys.detach()], dim=0)
+                all_act = torch.cat([b_act, anchor_act], dim=0)
+                all_next_phys = torch.cat([b_next_phys, anchor_next_phys], dim=0)
+                pred_kin, struct_res = model.predict_kinematics(all_obs, all_phys, all_act)
+                # Scale velocity & position error in pixels/subpixels
+                loss_pinn = F.mse_loss(pred_kin / 32.0, all_next_phys[:, :4] / 32.0)
 
-            loss_val = 0.5 * (loss_val_on + loss_val_anc)
-            loss_hjb = 0.5 * (loss_hjb_on + loss_hjb_anc)
-            loss_phys_act = 0.5 * (loss_phys_act_on + loss_phys_act_anc)
+                loss_val = 0.5 * (loss_val_on + loss_val_anc)
+                loss_hjb = 0.5 * (loss_hjb_on + loss_hjb_anc)
+                loss_phys_act = 0.5 * (loss_phys_act_on + loss_phys_act_anc)
+            else:
+                loss_sil = loss_ppo.new_zeros(())
+                loss_val, loss_hjb, loss_phys_act = loss_val_on, loss_hjb_on, loss_phys_act_on
+                pred_kin, struct_res = model.predict_kinematics(b_obs, b_phys.detach(), b_act)
+                loss_pinn = F.mse_loss(pred_kin / 32.0, b_next_phys[:, :4] / 32.0)
 
             total_loss = (
                 loss_ppo
@@ -990,9 +1005,11 @@ def train_piml_stage_ppo_single(
                 float(struct_res.abs().max().item()) / ppo_updates_per_epoch
             )
 
-        with torch.no_grad():
-            dist_check, _, _ = model(anchor_obs, anchor_phys)
-            acc = float((dist_check.probs.argmax(dim=-1) == anchor_act).float().mean().item())
+        acc = float("nan")
+        if demonstration:
+            with torch.no_grad():
+                dist_check, _, _ = model(anchor_obs, anchor_phys)
+                acc = float((dist_check.probs.argmax(dim=-1) == anchor_act).float().mean().item())
 
         history.append({"epoch": int(epoch), "anchor_accuracy": acc, **ep_losses})
 
@@ -1048,17 +1065,22 @@ def train_piml_stage_ppo_single(
         assert not closed_loop["died"]
 
     # Measure final SciML diagnostics on the clearing rollout
-    with torch.no_grad():
-        dist_final, val_final, _ = model(anchor_obs, anchor_phys)
-        pred_kin_final, struct_res_final = model.predict_kinematics(
-            anchor_obs, anchor_phys, anchor_act
-        )
-        pos_mae_px = float((pred_kin_final[:, :2] - anchor_next_phys[:, :2]).abs().mean().item())
-        vel_mae_subpx = float(
-            (pred_kin_final[:, 2:4] - anchor_next_phys[:, 2:4]).abs().mean().item()
-        )
-        max_struct_res = float(struct_res_final.abs().max().item())
-        final_acc = float((dist_final.probs.argmax(dim=-1) == anchor_act).float().mean().item())
+    if demonstration:
+        with torch.no_grad():
+            dist_final, val_final, _ = model(anchor_obs, anchor_phys)
+            pred_kin_final, struct_res_final = model.predict_kinematics(
+                anchor_obs, anchor_phys, anchor_act
+            )
+            pos_mae_px = float(
+                (pred_kin_final[:, :2] - anchor_next_phys[:, :2]).abs().mean().item()
+            )
+            vel_mae_subpx = float(
+                (pred_kin_final[:, 2:4] - anchor_next_phys[:, 2:4]).abs().mean().item()
+            )
+            max_struct_res = float(struct_res_final.abs().max().item())
+            final_acc = float((dist_final.probs.argmax(dim=-1) == anchor_act).float().mean().item())
+    else:
+        pos_mae_px = vel_mae_subpx = max_struct_res = final_acc = float("nan")
 
     emu.close()
 
@@ -1115,6 +1137,7 @@ def train_piml_stage_ppo_single(
         },
         "closed_loop_evaluation": closed_loop_summary,
         "training_diagnostics": {
+            "demonstration": demonstration,
             "polish": bool(polish),
             "polish_steps": int(polish_steps),
             "anchor_accuracy_after_ppo": anchor_accuracy_after_ppo,

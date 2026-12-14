@@ -340,3 +340,23 @@ def test_section_10_75_is_the_ablation_artifact() -> None:
     steps = [r["polish_steps"] for r in runs if r["arm"] in imitation]
     assert f"{min(accuracies):.0%} to {max(accuracies):.1%}" in text
     assert f"between {min(steps)} and {max(steps)} cross-entropy steps" in text
+
+
+def test_no_demo_never_reads_a_reference(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:
+    name = _patched_trainer(monkeypatch, tmp_path)
+    monkeypatch.setattr(pp, "extract_reference_actions", lambda *args: pytest.fail("demo leakage"))
+    r = pp.train_piml_stage_ppo_single(
+        name,
+        epochs=2,
+        rollout_steps_per_epoch=8,
+        ppo_updates_per_epoch=1,
+        hidden_dim=16,
+        device_str="cpu",
+        require_clear=False,
+        save_checkpoint=False,
+        demonstration=False,
+        pre_polish_eval=True,
+    )
+    d = r["training_diagnostics"]
+    assert not d["demonstration"] and not d["polish_steps"] and not d["lambda_sil"]
+    assert d["pre_polish_evaluation"]["progress_px"] == r["closed_loop_evaluation"]["progress_px"]
