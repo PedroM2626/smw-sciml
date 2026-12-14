@@ -12,7 +12,6 @@ Verifies:
    guaranteeing 0.0% kinematic violations on any unseen stage.
 """
 
-import json
 import os
 from typing import Dict
 
@@ -30,11 +29,13 @@ from src.models import (
 from src.utils.kinematics import PUBLISHED_POSITION_VELOCITY
 from src.utils.logging import get_logger
 from src.utils.paths import (
+    CHECKPOINTS_DIR,
     CORE_PATH,
     RESULTS_DIR,
     ROM_PATH,
     STATE_YOSHI_HOUSE,
 )
+from src.utils.provenance import write_metrics
 
 logger = get_logger(__name__)
 
@@ -127,7 +128,9 @@ def record_stage_b_transitions(
     }
 
 
-def run_cross_level_benchmark(output_dir: str = RESULTS_DIR) -> Dict:
+def run_cross_level_benchmark(
+    output_dir: str = RESULTS_DIR, checkpoints_dir: str | None = None
+) -> Dict:
     logger.info("====================================================================")
     logger.info("  CROSS-STAGE ZERO-SHOT GENERALIZATION BENCHMARK (STAGE A -> STAGE B)")
     logger.info("====================================================================")
@@ -135,6 +138,14 @@ def run_cross_level_benchmark(output_dir: str = RESULTS_DIR) -> Dict:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     logger.info(f"Compute Device: {device}")
 
+    if checkpoints_dir is None:
+        checkpoints_dir = os.path.join(output_dir, "checkpoints")
+    inv_ckpt = os.path.join(checkpoints_dir, "pinn_invariant_best.pt")
+    if not os.path.isfile(inv_ckpt):
+        raise FileNotFoundError(
+            f"{inv_ckpt} missing. Run python -m src.training.train_invariant or git lfs pull."
+        )
+    os.makedirs(os.path.join(output_dir, "figures"), exist_ok=True)
     core_path = CORE_PATH
     rom_path = ROM_PATH
     state_b_path = STATE_YOSHI_HOUSE
@@ -153,7 +164,6 @@ def run_cross_level_benchmark(output_dir: str = RESULTS_DIR) -> Dict:
     ns_b = torch.tensor(data_b["next_states"], dtype=torch.float32, device=device)
 
     # 2. Load Models trained on Stage A
-    checkpoints_dir = os.path.join(output_dir, "checkpoints")
 
     mlp = StatisticalMLPDynamics(state_dim=8, action_dim=6).to(device)
     mlp.load_state_dict(
@@ -176,13 +186,7 @@ def run_cross_level_benchmark(output_dir: str = RESULTS_DIR) -> Dict:
     hard_pinn.eval()
 
     inv_pinn = TranslationInvariantPINNDynamics(state_dim=8, action_dim=6).to(device)
-    # Check if dedicated invariant checkpoint exists, otherwise load hard pinn force weights
-    inv_ckpt = os.path.join(checkpoints_dir, "pinn_invariant_best.pt")
-    if os.path.exists(inv_ckpt):
-        inv_pinn.load_state_dict(torch.load(inv_ckpt, map_location=device, weights_only=True))
-    else:
-        # Transfer compatible force network layers
-        inv_pinn.eval()
+    inv_pinn.load_state_dict(torch.load(inv_ckpt, map_location=device, weights_only=True))
     inv_pinn.eval()
 
     models = {
@@ -241,9 +245,10 @@ def run_cross_level_benchmark(output_dir: str = RESULTS_DIR) -> Dict:
         results[name]["drift_120_frames_px"] = round(drift, 2)
 
     # Save metrics
-    metrics_path = os.path.join(output_dir, "cross_level_generalization_metrics.json")
-    with open(metrics_path, "w") as f:
-        json.dump(results, f, indent=2)
+    metrics_path = os.path.join(
+        output_dir, "cross_level_replication_metrics.json"
+    )  # historical cross_level_generalization_metrics.json
+    write_metrics(metrics_path, results, command="python -m src.evaluation.cross_level_benchmark")
 
     # Plot Cross-Stage Rollout Comparison
     plt.figure(figsize=(9, 4.5))
@@ -296,4 +301,10 @@ def run_cross_level_benchmark(output_dir: str = RESULTS_DIR) -> Dict:
 
 
 if __name__ == "__main__":
-    run_cross_level_benchmark()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", default="runs/cross_level")
+    parser.add_argument("--checkpoints-dir", default=CHECKPOINTS_DIR)
+    args = parser.parse_args()
+    run_cross_level_benchmark(args.output_dir, args.checkpoints_dir)

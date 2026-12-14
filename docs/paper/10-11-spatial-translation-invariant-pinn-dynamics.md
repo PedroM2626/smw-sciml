@@ -13,6 +13,6 @@ In standard architectures, passing absolute $X_t \in [0, 2500]$ into dense layer
 #### Spatial Equivariance Theorem:
 
 $$\forall C \in \mathbb{R}, \quad f_\theta(s + [C, 0, \dots], a) = f_\theta(s, a) + [C, 0, \dots]$$
-Verified via automated unit tests (`tests/test_pinn_invariant.py`) with numerical error $|\Delta - C| \lt 10^{-5}\text{ px}$, guaranteeing zero-shot transfer across any stage regardless of coordinate origin.
+Verified via automated unit tests (`tests/test_pinn_invariant.py`) with numerical error $|\Delta - C| \lt 10^{-5}\text{ px}$, which tests translation equivariance. Transfer across distinct terrain requires a separate experiment.
 
 ---

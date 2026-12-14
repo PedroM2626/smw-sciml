@@ -89,6 +89,8 @@ testpaths = ["tests"]
 [tool.coverage.run]
 source = ["src"]
 branch = true
+# Include the CLI programs exercised by integration tests.
+patch = ["subprocess"]
 
 [tool.coverage.report]
 # Measured 2026-12: 47.8% with the emulator tests skipped, as on the hosted runners (the

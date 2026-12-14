@@ -117,6 +117,12 @@ MODULE_COMMANDS: dict[str, str] = {
     "sprint-excitation": "src.evaluation.sprint_excitation_benchmark",
     "learned-probes": "src.evaluation.learned_structure_probe_benchmark",
     "aquatic-physics": "src.inverse.aquatic_physics_identification",
+    "visual-robustness": "src.evaluation.visual_robustness",
+    "paired-ppo": "src.evaluation.paired_ppo",
+    "paired-analysis": "src.evaluation.paired_analysis",
+    "regime-transfer": "src.evaluation.regime_transfer",
+    "speed-transfer": "src.evaluation.speed_transfer",
+    "train-invariant": "src.training.train_invariant",
     "pixel-piml": "src.evaluation.pixel_piml_closed_loop",
 }
 

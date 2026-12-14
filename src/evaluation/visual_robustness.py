@@ -10,7 +10,7 @@ import numpy as np
 
 from src.evaluation.pixel_piml_closed_loop import run_pixel_piml_study
 from src.utils.paths import checkpoint_file, state_path
-from src.utils.provenance import write_metrics
+from src.utils.provenance import build_provenance, write_metrics
 
 STATES = (
     "smw_yoshi_island_1_level.state",
@@ -56,6 +56,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("runs/visual"))
     args = parser.parse_args()
+    launch = build_provenance()
     cases = []
     with TemporaryDirectory() as scratch:
         for state, frames, beta, sd, arms in scenarios():
@@ -88,6 +89,7 @@ def main() -> None:
         args.output_dir / "visual_robustness_metrics.json",
         dict(cases=cases, sha256={Path(f).name: digest(f) for f in files}),
         seed=42,
+        extra_meta={"launch": launch},
         command="python -m src.evaluation.visual_robustness",
     )
 

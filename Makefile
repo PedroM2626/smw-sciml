@@ -8,7 +8,7 @@ CONFIG_DIR := configs
 SMOKE_DIR := results_smoke
 
 .PHONY: install install-cuda test test-cov lint format format-check typecheck check-all \
-       reproduce benchmark sample-efficiency multiseed piml-mfrl piml-mfrl-study inverse-transfer deeponet operators symbolic-inverse symbolic-tilemap symbolic-engines inverse-mpc sprint-excitation learned-probes physics-injection plateau-provenance projection-cell gate-excitation effective-velocity physics-claims neural-ode sindy potential-ga frontier-search piml-stage-ppo aquatic-physics pixel-piml full-clearance piml-sciml-ablation corrected-physics residue-process boundary-channel pixel-frame-probe scroll-scan record-boundary record-dashboard dashboard-video dashboard-study stage-identity pixel-level-recheck pause-hygiene forced-mode-buffer pixel-retrain survey-map survey-opened-map survey-map-replay world-map-recheck probe-tiles probe-sprites perception-correction-study unlock-map record-level-dashboards level-dashboard-study record-jump record-sprint metric-decomposition velocity-classes smoke smoke-all run install-info help
+       reproduce benchmark sample-efficiency multiseed piml-mfrl piml-mfrl-study inverse-transfer deeponet operators symbolic-inverse symbolic-tilemap symbolic-engines inverse-mpc sprint-excitation learned-probes physics-injection plateau-provenance projection-cell gate-excitation effective-velocity physics-claims neural-ode sindy potential-ga frontier-search piml-stage-ppo aquatic-physics pixel-piml visual-robustness paired-ppo paired-analysis regime-transfer speed-transfer train-invariant full-clearance piml-sciml-ablation corrected-physics residue-process boundary-channel pixel-frame-probe scroll-scan record-boundary record-dashboard dashboard-video dashboard-study stage-identity pixel-level-recheck pause-hygiene forced-mode-buffer pixel-retrain survey-map survey-opened-map survey-map-replay world-map-recheck probe-tiles probe-sprites perception-correction-study unlock-map record-level-dashboards level-dashboard-study record-jump record-sprint metric-decomposition velocity-classes smoke smoke-all run install-info help
 
 help:
 	@echo "install            pip install -e .[dev] (CPU torch)"
@@ -419,3 +419,6 @@ run:
 # Portable cleanup (no rm -rf / find: works in PowerShell, cmd and sh).
 clean:
 	$(PY) -c "import pathlib, shutil; [shutil.rmtree(p, ignore_errors=True) for p in ['runs', 'results_smoke', '.pytest_cache']]; [pathlib.Path(p).unlink(missing_ok=True) for p in ['.coverage', 'coverage.xml']]; [shutil.rmtree(p, ignore_errors=True) for p in list(pathlib.Path('src').rglob('__pycache__')) + list(pathlib.Path('tests').rglob('__pycache__')) + list(pathlib.Path('scripts').rglob('__pycache__'))]"
+
+visual-robustness paired-ppo paired-analysis regime-transfer speed-transfer train-invariant:
+	$(PY) -m src.cli $@

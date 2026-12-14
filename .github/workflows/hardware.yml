@@ -43,4 +43,5 @@ jobs:
         shell: bash
         env:
           SMW_REQUIRE_EMULATOR: "1"
+          SMW_EXTENDED_SMOKE: "1"
         run: python -m src.cli test-cov

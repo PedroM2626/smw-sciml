@@ -25,4 +25,4 @@ jobs:
           cache: pip
       - run: python -m pip install -e ".[dev]" --extra-index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip check
-      - run: python -m pytest tests/test_smoke_runs.py -q
+      - run: python -m pytest tests/test_smoke_runs.py tests/test_research_integration.py -q

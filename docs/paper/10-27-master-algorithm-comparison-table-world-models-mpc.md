@@ -14,7 +14,7 @@ The table summarizes the totality of the empirical experiments conducted with ge
 | | Statistical LSTM | 39.2194 | 100.0% | — | *(Requires MPC/Actor)* | *(Requires MPC/Actor)* | 219,827 FPS |
 | | Soft-Constrained PINN | 53.8167 | 100.0% | — | *(Requires MPC/Actor)* | *(Requires MPC/Actor)* | 1,325,302 FPS |
 | | **Hard Residual PINN (Ours)** | **0.5783** | **0.0%** | — | *(Requires MPC/Actor)* | *(Requires MPC/Actor)* | 675,683 FPS |
-| | Translation-Invariant PINN | 12.5010 (OOD) | **0.0%** | — | *(Requires MPC/Actor)* | *(Requires MPC/Actor)* | 650,000 FPS |
+| | Translation-Invariant PINN | 12.5010 (historical, training unverified, see 10.16) | **0.0%** | — | *(Requires MPC/Actor)* | *(Requires MPC/Actor)* | 650,000 FPS |
 | | Deep Ensemble (E=5) | 0.5120 | **0.0%** | — | *(Requires MPC/Actor)* | *(Requires MPC/Actor)* | 141,430 FPS |
 | | Tilemap-PINN (7x7 WRAM) | 51.4192 (98.7% Acc) | **0.0%** | — | *(Requires MPC/Actor)* | *(Requires MPC/Actor)* | 450,000 FPS |
 | | Set-Multi-Entity PINN | Exact 0.0% Rel. | **0.0%** | — | *(Requires MPC/Actor)* | *(Requires MPC/Actor)* | 320,000 FPS |
