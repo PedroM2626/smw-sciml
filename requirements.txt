@@ -74,4 +74,4 @@ ruff>=0.16.0,<0.18
 # same 52 modules src/cli.py passes and reported no issues on the local 3.10; the
 # 3.11/3.12/ubuntu and native-Windows legs are the run that merge commit triggers, and
 # a red one of those re-tightens this line rather than being ignored.
-mypy>=2.3.1,<2.5
+mypy>=2.3.1,<2.6
